@@ -155,6 +155,38 @@
       .stats-grid { margin: 8px 0 10px; }
       .primary-btn { min-height: 48px; }
     }
+
+    /* ===== Menu, toko, koin, watermark ===== */
+    #start-overlay { flex-direction: column; gap: 10px; }
+    .menu-card { width: min(480px, 100%); max-height: 100%; display: flex; flex-direction: column; gap: 10px; padding: clamp(14px, 3.5vw, 20px); }
+    .menu-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .menu-head .badge-title { margin-bottom: 6px; }
+    .menu-head h1 { font-size: clamp(30px, 8.5vw, 44px); margin: 0; }
+    .coin-chip { font-family: var(--font-display); font-weight: 400; font-size: 20px; gap: 6px; padding: 3px 10px; flex: none; }
+    .coin-ico { width: 18px; height: 18px; border-radius: 50%; background: var(--marka); border: 2.5px solid var(--ink); display: inline-block; box-shadow: inset -3px -3px 0 rgba(0,0,0,.18); }
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .tab { appearance: none; font: inherit; font-weight: 900; font-size: 14px; min-height: 40px; border: 3px solid var(--ink); border-radius: 10px; background: var(--kapur); color: var(--ink); cursor: pointer; box-shadow: 2px 2px 0 var(--ink); }
+    .tab.on { background: var(--marka); }
+    .tab-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .tab-body, .tab-body * { touch-action: pan-y; }
+    .tab-body .subtitle { margin-bottom: 10px; }
+    .item { display: flex; align-items: center; gap: 10px; background: var(--kapur); color: var(--ink); border: 3px solid var(--ink); border-radius: 10px; padding: 6px 8px; margin-bottom: 8px; }
+    .item.sel { background: var(--marka); }
+    .meta { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .meta b { font-family: var(--font-display); font-weight: 400; font-size: 17px; line-height: 1.1; }
+    .meta small { font-size: 12px; font-weight: 700; opacity: .8; line-height: 1.25; }
+    .buy { appearance: none; flex: none; min-width: 82px; min-height: 38px; border: 3px solid var(--ink); border-radius: 8px; background: var(--biru); color: var(--kapur); font: inherit; font-weight: 900; font-size: 13px; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; }
+    .buy.price { background: var(--marka); color: var(--ink); }
+    .buy.no { background: var(--sirine); color: var(--kapur); }
+    .buy:disabled { background: var(--ink); color: var(--marka); box-shadow: none; }
+    .av { width: 46px; height: 52px; flex: none; position: relative; border: 3px solid var(--ink); border-radius: 10px; background: #cde6f5; overflow: hidden; }
+    .av::before { content: ""; position: absolute; left: 7px; top: 8px; width: 22px; height: 22px; border-radius: 50%; background: var(--s); box-shadow: inset 0 8px 0 0 var(--h); }
+    .av::after { content: ""; position: absolute; left: 3px; top: 32px; width: 30px; height: 16px; border-radius: 8px 8px 0 0; background: var(--t); }
+    .av.pl { background: linear-gradient(var(--a) 55%, var(--b) 55%); }
+    .av.pl::before, .av.pl::after { display: none; }
+    .coin-pill { width: fit-content; margin: 0 0 12px; padding: 2px 12px; border: 3px solid var(--ink); border-radius: 6px; background: var(--kapur); color: var(--ink); font-family: var(--font-display); font-weight: 400; font-size: 18px; }
+    .primary-btn.alt { background: var(--kapur); margin-top: 10px; min-height: 48px; font-size: 20px; }
+    .wm { flex: none; font-size: 12px; font-weight: 900; letter-spacing: .04em; color: var(--kapur); background: rgba(16,26,58,.72); border: 2px solid rgba(244,245,240,.55); border-radius: 999px; padding: 3px 12px; text-shadow: 1px 1px 0 var(--ink); pointer-events: none; }
   </style>
 </head>
 <body>
@@ -174,7 +206,8 @@
         </div>
         <div class="sub-stats">
           <div class="hud-pill stat-chip">Terbaik <strong id="best-text">0.0s</strong></div>
-          <div class="hud-pill stat-chip ko">Polisi KO <strong id="ko-text">0</strong></div>
+          <div class="hud-pill stat-chip ko">Musuh KO <strong id="ko-text">0</strong></div>
+          <div class="hud-pill stat-chip">Koin <strong id="coin-text">0</strong></div>
         </div>
       </div>
     </div>
@@ -213,31 +246,39 @@
   <!-- Dynamic event toast -->
   <div id="toast-banner"></div>
 
-  <!-- Start Screen -->
+  <!-- Main Menu -->
   <div id="start-overlay" class="overlay">
-    <div class="card">
-      <div class="badge-title">Kejar-kejaran tanpa ujung</div>
-      <h1>Maling Gabut</h1>
-      <p class="subtitle">Kabur dari kepungan polisi di alun-alun. Pancing mereka menabrak rintangan atau sesama polisi.</p>
-
-      <div class="controls-guide">
-        <div class="guide-box">
-          <div class="guide-label">Tahan kiri</div>
-          <div class="guide-desc">Belok kiri tajam</div>
+    <div class="card menu-card">
+      <div class="menu-head">
+        <div>
+          <div class="badge-title">Kejar-kejaran tanpa ujung</div>
+          <h1>Maling Gabut</h1>
         </div>
-        <div class="guide-box">
-          <div class="guide-label">Tahan kanan</div>
-          <div class="guide-desc">Belok kanan tajam</div>
+        <div class="hud-pill coin-chip"><i class="coin-ico"></i><strong id="menu-coins">0</strong></div>
+      </div>
+      <div class="tabs">
+        <button class="tab on" type="button" data-tab="main">Main</button>
+        <button class="tab" type="button" data-tab="chars">Karakter</button>
+        <button class="tab" type="button" data-tab="places">Tempat</button>
+      </div>
+      <div id="tab-main" class="tab-body">
+        <p class="subtitle">Kabur dari kejaran. Pancing musuh menabrak rintangan atau sesama mereka. Kumpulkan koin buat beli karakter dan tempat baru.</p>
+        <div class="controls-guide">
+          <div class="guide-box"><div class="guide-desc">Karakter</div><div class="guide-label" id="sum-c">-</div></div>
+          <div class="guide-box"><div class="guide-desc" id="sum-m">Tempat</div><div class="guide-label" id="sum-p">-</div></div>
         </div>
+        <div class="controls-guide">
+          <div class="guide-box"><div class="guide-label">Tahan kiri</div><div class="guide-desc">Belok kiri tajam</div></div>
+          <div class="guide-box"><div class="guide-label">Tahan kanan</div><div class="guide-desc">Belok kanan tajam</div></div>
+        </div>
+        <div class="guide-dual"><strong>Tahan keduanya</strong> untuk power-up yang tersimpan, atau sprint dash kalau belum ada.</div>
+        <div class="pc-note">Di komputer: klik kiri/kanan mouse, atau tombol A, D, panah, dan spasi.</div>
       </div>
-
-      <div class="guide-dual">
-        <strong>Tahan keduanya bersamaan</strong> untuk memakai power-up yang tersimpan, atau sprint dash kalau belum ada.
-      </div>
-
+      <div id="tab-chars" class="tab-body" hidden></div>
+      <div id="tab-places" class="tab-body" hidden></div>
       <button id="btn-start" class="primary-btn" type="button">Mulai kabur</button>
-      <div class="pc-note">Di komputer: klik kiri/kanan mouse, atau tombol A, D, panah, dan spasi.</div>
     </div>
+    <div class="wm">Made by Langzzz</div>
   </div>
 
   <!-- Game Over Screen -->
@@ -248,6 +289,7 @@
       <p id="gameover-reason" class="subtitle">Polisi berhasil mengepungmu.</p>
 
       <div id="new-record-pill" class="new-record-pill">Rekor baru</div>
+      <div class="coin-pill">+<span id="final-coins">0</span> koin</div>
 
       <div class="stats-grid">
         <div class="stat-card">
@@ -259,12 +301,13 @@
           <div id="final-best" class="stat-card-val gold">0.0s</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-label">Polisi KO</div>
+          <div class="stat-card-label">Musuh KO</div>
           <div id="final-ko" class="stat-card-val green">0</div>
         </div>
       </div>
 
       <button id="btn-restart" class="primary-btn" type="button">Main lagi</button>
+      <button id="btn-menu" class="primary-btn alt" type="button">Menu</button>
     </div>
   </div>
 
@@ -561,6 +604,8 @@
       scene.add(groundMesh);
 
       // ---- Visual-only scenery (no collision, no gameplay effect) ----
+      let decorRef = null;
+      let decorSet = () => {};
       let updateWorldDecor = () => {};
       let skyline = null;
       try {
@@ -575,15 +620,17 @@
       );
       decorMesh.frustumCulled = false;
       scene.add(decorMesh);
+      decorRef = decorMesh;
       const decorDummy = new THREE.Object3D();
       const decorColor = new THREE.Color();
       const hash = (a, b, k) => {
         const n = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453;
         return n - Math.floor(n);
       };
-      const PATCH_COLORS = [0x4f9a5a, 0x5fae63, 0x3f8f6a];
-      const FLOWER_COLORS = [0xffc928, 0xe0344a, 0xf4f5f0];
+      let PATCH_COLORS = [0x4f9a5a, 0x5fae63, 0x3f8f6a];
+      let FLOWER_COLORS = [0xffc928, 0xe0344a, 0xf4f5f0];
       let lastDecorKey = '';
+      decorSet = (pc, fc) => { PATCH_COLORS = pc; FLOWER_COLORS = fc; lastDecorKey = ''; };
       updateWorldDecor = function (snapX, snapZ) {
         const key = snapX + ',' + snapZ;
         if (key === lastDecorKey) return;
@@ -687,6 +734,220 @@
       const CAR_PAINTS = [0xe0344a, 0xffc928, 0x5ea0ff, 0xf4f5f0, 0xf27127, 0x1fa38a].map(
         (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.42, metalness: 0.1 })
       );
+
+      // =========================================================================
+      // THEME DATA: KARAKTER, TEMPAT, MUSUH (builder parametrik)
+      // =========================================================================
+      const _mc = {};
+      const mm = (c) => _mc[c] || (_mc[c] = new THREE.MeshStandardMaterial({ color: c, roughness: 0.7 }));
+      const glowMat = (c) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.9 });
+      const mat = (c) => (typeof c === 'number' ? mm(c) : c);
+      function put(p, geo, c, x, y, z, rx = 0, rz = 0) {
+        const m = new THREE.Mesh(geo, mat(c));
+        m.position.set(x, y, z); m.rotation.set(rx, 0, rz); m.castShadow = true; p.add(m); return m;
+      }
+      const bx = (p, w, h, d, c, x, y, z, rx, rz) => put(p, new THREE.BoxGeometry(w, h, d), c, x, y, z, rx, rz);
+      const cy = (p, rt, rb, h, c, x, y, z) => put(p, new THREE.CylinderGeometry(rt, rb, h, 12), c, x, y, z);
+      const cn = (p, r, h, c, x, y, z, rx, rz) => put(p, new THREE.ConeGeometry(r, h, 6), c, x, y, z, rx, rz);
+      const sp = (p, r, c, x, y, z, sx = 1, sy = 1, sz = 1) => {
+        const m = put(p, new THREE.SphereGeometry(r, 10, 8), c, x, y, z); m.scale.set(sx, sy, sz); return m;
+      };
+      function spikes(p, c, n, len, y, r) {
+        for (let i = 0; i < n; i++) {
+          const a = (i / n) * 6.283;
+          cn(p, 0.1, len, c, Math.sin(a) * r, y + len * 0.1, Math.cos(a) * r * 0.9 - 0.02, Math.cos(a) * 0.5, -Math.sin(a) * 0.5);
+        }
+        cn(p, 0.12, len * 1.1, c, 0, y + len * 0.15, 0);
+      }
+
+      const EX = {
+        goblin: (c, d) => { [-1, 1].forEach((s) => cn(c.bp, 0.1, 0.5, d.skin, s * 0.4, 1.7, 0, 0, -s * 1.35)); cn(c.bp, 0.07, 0.2, d.skin, 0, 1.58, 0.3, 1.57); bx(c.bp, 0.7, 0.32, 0.1, 0x6a4420, 0, 0.6, 0.34); bx(c.sg, 0.16, 0.8, 0.16, 0x8a5a2a, 0.1, 0.1, -0.1, 0, 0.5); },
+        narudo: (c, d) => { spikes(c.bp, d.hc, 8, 0.32, 1.84, 0.2); cy(c.bp, 0.3, 0.3, 0.09, 0x1e3a8a, 0, 1.76, 0); bx(c.bp, 0.2, 0.1, 0.04, 0xcfd6e0, 0, 1.76, 0.29); [-1, 1].forEach((s) => [0, 1, 2].forEach((i) => bx(c.bp, 0.1, 0.015, 0.02, 0x3a2a10, s * 0.2, 1.56 + i * 0.04, 0.23, 0, s * (i - 1) * 0.25))); bx(c.bp, 0.56, 0.1, 0.3, 0x14141c, 0, 1.3, 0); cy(c.sg, 0.08, 0.08, 0.8, 0xe8d9a8, 0, 0.1, 0).rotation.z = 1.57; },
+        gokuy: (c, d) => { spikes(c.bp, d.hc, 7, 0.5, 1.84, 0.2); cy(c.bp, 0.385, 0.385, 0.1, 0x1e50d0, 0, 0.78, 0); bx(c.bp, 0.5, 0.12, 0.3, 0x1e50d0, 0, 1.3, 0.02); [c.armL, c.armR].forEach((a) => cy(a, 0.1, 0.1, 0.08, 0x1e50d0, 0, -0.17, 0)); [c.legL, c.legR].forEach((l) => cy(l, 0.13, 0.13, 0.14, 0x1e50d0, 0, -0.2, 0)); },
+        lopi: (c, d) => { cy(c.bp, 0.52, 0.52, 0.05, 0xf0d060, 0, 1.82, 0); sp(c.bp, 0.3, 0xf0d060, 0, 1.84, 0, 1, 0.8, 1); cy(c.bp, 0.31, 0.31, 0.1, 0xd0202a, 0, 1.86, 0); bx(c.bp, 0.07, 0.02, 0.02, 0x7a3030, 0.1, 1.57, 0.27); bx(c.bp, 0.22, 0.5, 0.04, d.skin, 0, 0.98, 0.36); bx(c.bp, 0.52, 0.3, 0.32, 0x2a4ea0, 0, 0.55, 0); },
+        ichiga: (c, d) => { spikes(c.bp, d.hc, 9, 0.4, 1.84, 0.22); cy(c.bp, 0.385, 0.385, 0.1, 0xf4f4f4, 0, 0.78, 0); bx(c.sg, 0.22, 1.5, 0.05, 0x1a1a22, 0, 0.15, -0.06, 0, 0.45); bx(c.sg, 0.08, 0.4, 0.08, 0xf4f4f4, -0.33, 0.95, -0.06, 0, 0.45); },
+        itadura: (c, d) => { spikes(c.bp, d.hc, 8, 0.22, 1.84, 0.21); bx(c.bp, 0.62, 0.3, 0.22, 0xd0202a, 0, 1.42, -0.26); bx(c.bp, 0.12, 0.6, 0.04, 0xd0202a, 0, 1.0, 0.36); },
+        nanomi: (c, d) => { sp(c.bp, 0.3, d.hc, 0, 1.7, -0.04, 1, 0.7, 1); bx(c.bp, 0.5, 0.07, 0.2, d.hc, 0, 1.76, 0.12); bx(c.bp, 0.4, 0.06, 0.04, 0x101a3a, 0, 1.64, 0.28); bx(c.bp, 0.09, 0.45, 0.04, 0xf2d21a, 0, 1.0, 0.37); bx(c.sg, 0.1, 1.2, 0.05, 0xe8dcc0, 0, 0.15, -0.05, 0, 0.4); },
+        saitomo: (c) => { bx(c.bp, 0.07, 0.015, 0.02, 0x101a3a, 0, 1.52, 0.27); cy(c.bp, 0.385, 0.385, 0.1, 0xf4f4f4, 0, 0.78, 0); [c.armL, c.armR].forEach((a) => sp(a, 0.12, 0xd0202a, 0, -0.2, 0)); [c.legL, c.legR].forEach((l) => sp(l, 0.14, 0xd0202a, 0, -0.22, 0, 1, 0.8, 1.3)); bx(c.sg, 0.8, 1.3, 0.04, 0xf4f4f4, 0, -0.1, -0.05, 0.15); },
+        robo: (c) => { cy(c.bp, 0.02, 0.02, 0.3, 0x888888, 0, 2.0, 0); sp(c.bp, 0.07, 0xe0344a, 0, 2.17, 0); bx(c.bp, 0.4, 0.1, 0.05, glowMat(0x30e0ff), 0, 1.64, 0.26); },
+        drakulo: (c, d) => { sp(c.bp, 0.3, d.hc, 0, 1.7, -0.03, 1, 0.65, 1); [-1, 1].forEach((s) => bx(c.bp, 0.03, 0.07, 0.03, 0xffffff, s * 0.06, 1.5, 0.27)); bx(c.sg, 0.9, 1.4, 0.05, 0x8a1020, 0, -0.15, -0.05, 0.12); bx(c.bp, 0.7, 0.3, 0.1, 0x1a1020, 0, 1.4, -0.2); },
+        ninja: (c) => { bx(c.bp, 0.34, 0.42, 0.1, 0xf4f4f4, 0, 1.62, 0.24); bx(c.bp, 0.05, 0.2, 0.02, 0xd0202a, -0.08, 1.6, 0.3); bx(c.bp, 0.05, 0.2, 0.02, 0xd0202a, 0.08, 1.6, 0.3); cy(c.bp, 0.3, 0.3, 0.08, 0x8890a0, 0, 1.78, 0); },
+        saiba: (c, d) => { [-1, 1].forEach((s) => cn(c.bp, 0.1, 0.4, d.skin, s * 0.4, 1.75, 0, 0, -s * 1.2)); spikes(c.bp, 0x2f6a3a, 5, 0.2, 1.86, 0.1); },
+        marine: (c) => { cy(c.bp, 0.3, 0.3, 0.14, 0xf4f4f4, 0, 1.88, 0); bx(c.bp, 0.34, 0.04, 0.16, 0x1e3a8a, 0, 1.8, 0.24); bx(c.bp, 0.6, 0.08, 0.34, 0x1e3a8a, 0, 1.3, 0); },
+        hollow: (c) => { [-1, 1].forEach((s) => { bx(c.bp, 0.1, 0.12, 0.04, 0x000000, s * 0.1, 1.66, 0.28); cn(c.bp, 0.06, 0.25, 0xffffff, s * 0.15, 1.95, 0); }); bx(c.bp, 0.3, 0.05, 0.04, 0x000000, 0, 1.5, 0.27); sp(c.bp, 0.13, 0x000000, 0, 1.0, 0.33, 1, 1, 0.3); },
+        curse: (c) => { [-1, 1].forEach((s) => { bx(c.bp, 0.06, 0.05, 0.04, 0xffee66, s * 0.17, 1.8, 0.2); cn(c.bp, 0.06, 0.25, 0x3b2260, s * 0.17, 1.98, 0); }); bx(c.bp, 0.06, 0.05, 0.04, 0xffee66, 0, 1.76, 0.25); bx(c.bp, 0.3, 0.05, 0.04, 0x1a0a2a, 0, 1.5, 0.27); },
+        monster: (c) => { sp(c.bp, 0.17, 0xffffff, 0, 1.66, 0.2, 1, 1, 0.6); sp(c.bp, 0.08, 0xd0202a, 0, 1.66, 0.34); [-1, 1].forEach((s) => cn(c.bp, 0.07, 0.3, 0xf0b0c0, s * 0.18, 1.95, 0, 0, -s * 0.3)); bx(c.bp, 0.3, 0.06, 0.04, 0xffffff, 0, 1.5, 0.26); }
+      };
+
+      function buildHuman(d) {
+        const root = new THREE.Group();
+        const sh = new THREE.Mesh(new THREE.CircleGeometry(0.68, 14), MATS.shadowDisc);
+        sh.rotation.x = -Math.PI / 2; sh.position.y = 0.03; root.add(sh);
+        const bp = new THREE.Group(); root.add(bp);
+        if (d.k) bp.scale.setScalar(d.k);
+        put(bp, new THREE.CapsuleGeometry(0.36, 0.52, 6, 10), d.top, 0, 0.96, 0);
+        sp(bp, 0.28 * (d.hk || 1), d.skin, 0, 1.62, 0);
+        const ec = d.eye === undefined ? 0x101a3a : d.eye;
+        bx(bp, 0.06, 0.07, 0.04, ec, -0.09, 1.64, 0.26); bx(bp, 0.06, 0.07, 0.04, ec, 0.09, 1.64, 0.26);
+        const legG = new THREE.CapsuleGeometry(0.11, 0.28, 4, 8), armG = new THREE.CapsuleGeometry(0.09, 0.3, 4, 8);
+        const legL = put(bp, legG, d.bot, -0.16, 0.34, 0), legR = put(bp, legG, d.bot, 0.16, 0.34, 0);
+        const sl = d.sleeve === undefined ? d.skin : d.sleeve;
+        const armL = put(bp, armG, sl, -0.44, 1.02, 0), armR = put(bp, armG, sl, 0.44, 1.02, 0);
+        const sg = new THREE.Group(); sg.position.set(0, 1.02, -0.44); bp.add(sg);
+        const sb = new THREE.Mesh(new THREE.SphereGeometry(1.12, 14, 10), MATS.shieldAura);
+        sb.position.y = 1.0; sb.visible = false; root.add(sb);
+        if (d.x && EX[d.x]) EX[d.x]({ bp, sg, legL, legR, armL, armR }, d);
+        return { root, bodyPivot: bp, legL, legR, armL, armR, sackGroup: sg, shieldBubble: sb, sirenRed: new THREE.Mesh(), sirenBlue: new THREE.Mesh() };
+      }
+
+      const CHARS = [
+        { id: 'maling', name: 'Maling Gabut', desc: 'Si maling belang-belang (gratis)', price: 0, d: null, av: { skin: 0xf4c49c, top: 0xdadce6, hc: 0x101a3a } },
+        { id: 'gobel', name: 'Gobel Ijo', desc: 'Goblin hijau, kuping lancip', price: 30, d: { x: 'goblin', skin: 0x5fbf4a, top: 0x8a5a2a, bot: 0x6a4420, eye: 0xffee66 } },
+        { id: 'narudo', name: 'Narudo Kuning', desc: 'Ninja jaket oranye, bando biru', price: 30, d: { x: 'narudo', skin: 0xf4c49c, hc: 0xffd23c, top: 0xff7a1a, sleeve: 0xff7a1a, bot: 0xff7a1a } },
+        { id: 'gokuy', name: 'Gokuy Saiya', desc: 'Pendekar rambut jabrik, baju oranye', price: 30, d: { x: 'gokuy', skin: 0xf4c49c, hc: 0x101018, top: 0xff7a00, sleeve: 0xff7a00, bot: 0xff7a00 } },
+        { id: 'lopi', name: 'Lopi Topi Jerami', desc: 'Bajak laut karet, rompi merah', price: 30, d: { x: 'lopi', skin: 0xf4c49c, hc: 0xf0d060, top: 0xd0202a, bot: 0xe8b88c } },
+        { id: 'ichiga', name: 'Ichiga Shinigamu', desc: 'Rambut oranye, pedang gede', price: 30, d: { x: 'ichiga', skin: 0xf4c49c, hc: 0xff8a1c, top: 0x14141c, sleeve: 0x14141c, bot: 0x14141c } },
+        { id: 'itadura', name: 'Itadura Yugi', desc: 'Rambut pink, seragam kutukan', price: 30, d: { x: 'itadura', skin: 0xf4c49c, hc: 0xe8808c, top: 0x1b2a55, sleeve: 0x1b2a55, bot: 0x1b2a55 } },
+        { id: 'nanomi', name: 'Nanomi Kantoran', desc: 'Pegawai kantoran, kacamata', price: 30, d: { x: 'nanomi', skin: 0xf4c49c, hc: 0xe8cf70, top: 0xcdbb94, sleeve: 0xcdbb94, bot: 0xb4a37a } },
+        { id: 'saitomo', name: 'Saitomo Botak', desc: 'Botak, sekali pukul tamat', price: 50, d: { x: 'saitomo', skin: 0xf4c49c, top: 0xf2d21a, sleeve: 0xf2d21a, bot: 0xf2d21a } },
+        { id: 'robo', name: 'Robo Kaleng', desc: 'Robot besi bermata neon', price: 30, d: { x: 'robo', skin: 0xb0b8c4, top: 0x6a7a99, sleeve: 0xb0b8c4, bot: 0x4a5670 } },
+        { id: 'drakulo', name: 'Drakulo Imut', desc: 'Vampir berjubah merah', price: 30, d: { x: 'drakulo', skin: 0xece4e8, hc: 0x101018, top: 0x1a1020, sleeve: 0x1a1020, bot: 0x1a1020, eye: 0xff2030 } }
+      ];
+
+      const ENEMY = {
+        ninja: { x: 'ninja', skin: 0xf4c49c, top: 0x2f3a52, sleeve: 0x2f3a52, bot: 0x232c40 },
+        saiba: { x: 'saiba', skin: 0x4f9a5a, top: 0x3a7a46, bot: 0x2f6a3a, k: 0.85, hk: 1.25, eye: 0xffffff },
+        marine: { x: 'marine', skin: 0xf4c49c, top: 0xf4f4f4, sleeve: 0xf4f4f4, bot: 0x1e3a8a },
+        hollow: { x: 'hollow', skin: 0xf0f0f0, top: 0x14141c, sleeve: 0x14141c, bot: 0x14141c, k: 1.1, hk: 1.15 },
+        curse: { x: 'curse', skin: 0x7a5aa8, top: 0x3b2260, sleeve: 0x3b2260, bot: 0x2c1a4a, k: 1.1, eye: 0xffee66 },
+        monster: { x: 'monster', skin: 0x59a64a, top: 0x3f8a3a, bot: 0x2f6a30, k: 1.2, eye: 0x59a64a }
+      };
+
+      const URBAN = ['wall', 'wall', 'bench', 'bench', 'bin', 'bin', 'car', 'car', 'tree', 'tree', 'lamp'];
+      const PLACES = [
+        { id: 'alun', name: 'Alun-Alun Gabut', desc: 'Plaza kota, dikepung polisi', price: 0, sky: 0xc6d9f4, g: null, decor: true, sk: [0x2a55b8, 0x4a78d8, 0xe0344a, 0xffc928, 0x101a3a, 0x8aa3d0], obs: URBAN, en: null, ct: 'oleh polisi', hi: 0.86, si: 0.95 },
+        { id: 'konoho', name: 'Desa Konoho', desc: 'Desa ninja, dikejar shinobi bertopeng', price: 20, sky: 0xf5d6a0, g: ['#a8844f', '#98743f', '#e8d9a8'], decor: true, sk: [0x8a6b3f, 0xb08a50, 0x4f7a3a], obs: ['tree', 'tree', 'tree', 'stall', 'stall', 'crate', 'crate', 'rock', 'lamp'], en: 'ninja', ct: 'oleh shinobi', hi: 0.9, si: 0.9 },
+        { id: 'namik', name: 'Planet Namik', desc: 'Langit hijau, dikejar monster Saibamin', price: 20, sky: 0x8fe0c0, g: ['#4fb06a', '#3d9a58', '#9be6b0'], decor: false, sk: [0x2f8a9a, 0x3fb0a0, 0x1f6a8a], obs: ['ntree', 'ntree', 'ntree', 'rock', 'rock', 'dome'], en: 'saiba', ct: 'oleh Saibamin', hi: 0.9, si: 0.9 },
+        { id: 'laut', name: 'Kapal Bajak Gabut', desc: 'Dek kapal, dikejar Marinir', price: 20, sky: 0x9ad8ff, g: ['#a8743c', '#946332', '#5a3a1c'], decor: false, sk: [0x2a78c8, 0x4a98e0, 0xf4f4f4], obs: ['barrel', 'barrel', 'crate', 'crate', 'mast', 'barrel'], en: 'marine', ct: 'oleh Marinir', hi: 0.9, si: 1.0 },
+        { id: 'karakuro', name: 'Kota Karakuro', desc: 'Senja kota, dikejar hantu Holo', price: 25, sky: 0xf0a070, g: ['#4a4a58', '#42424e', '#e8c050'], decor: false, sk: [0x2a2a44, 0x3a3a5a, 0x6a3a4a], obs: ['house', 'house', 'car', 'car', 'lamp', 'bin', 'wall'], en: 'hollow', ct: 'oleh hantu Holo', hi: 0.75, si: 0.8, sc: 0xffb080 },
+        { id: 'shibuyu', name: 'Shibuyu Malam', desc: 'Neon malam, dikejar Kutukan', price: 25, sky: 0x141028, g: ['#2a2a44', '#222238', '#ff4fa0'], decor: false, sk: [0x2a1a50, 0x4a2a7a, 0xff4fa0, 0x30d0ff], obs: ['neon', 'neon', 'vending', 'vending', 'car', 'lamp', 'bench'], en: 'curse', ct: 'oleh Kutukan', hi: 0.55, si: 0.45, sc: 0x9ab0ff },
+        { id: 'saitomo_city', name: 'Kota Saitomo', desc: 'Kota reruntuhan, dikejar monster', price: 20, sky: 0xbfc8d6, g: ['#8a8f9a', '#7c828e', '#f4f5f0'], decor: false, sk: [0x6a707c, 0x8a909c, 0x4a505c], obs: ['ruin', 'ruin', 'car', 'car', 'lamp', 'bin', 'wall'], en: 'monster', ct: 'oleh monster', hi: 0.85, si: 0.85 }
+      ];
+      let place = PLACES[0], hero = CHARS[0];
+
+      // ---- Efek skill per karakter (fungsi sama, tampilan beda) + musik per tempat ----
+      // n = [dash, gelombang kejut, bom asap, perisai]
+      const HFX = {
+        maling:  { c1: 0xffcf33, c2: 0xd6d1c4, shape: 'sphere', n: ['Sprint!', 'Gelombang kejut!', 'Bom asap!', 'Perisai turbo!'] },
+        gobel:   { c1: 0x7fe05a, c2: 0x8a5a2a, shape: 'dodeca', n: ['Lari Licik!', 'Jeritan Goblin!', 'Kentut Racun!', 'Kulit Batu!'] },
+        narudo:  { c1: 0xff9a2a, c2: 0xf4f4f4, shape: 'octa', n: ['Lari Ninja!', 'Bola Pusar!', 'Kloning Asap!', 'Chakra Pelindung!'] },
+        gokuy:   { c1: 0xffe14a, c2: 0x4ac8ff, shape: 'ico', solid: true, n: ['Kilat Saiya!', 'Kamehameyo!', 'Kabut Energi!', 'Aura Emas!'] },
+        lopi:    { c1: 0xff4a4a, c2: 0x4a8cff, shape: 'sphere', n: ['Kaki Karet!', 'Pukulan Gom-Gom!', 'Asap Gom-Gom!', 'Tubuh Karet!'] },
+        ichiga:  { c1: 0x4ab0ff, c2: 0xffffff, shape: 'octa', n: ['Langkah Kilat!', 'Tebasan Biru!', 'Kabut Roh!', 'Tameng Roh!'] },
+        itadura: { c1: 0xff5a8a, c2: 0x2a1a55, shape: 'ico', n: ['Lari Kutukan!', 'Pukulan Hitam!', 'Kabut Kutukan!', 'Energi Kutukan!'] },
+        nanomi:  { c1: 0xf2d21a, c2: 0x9a8a5a, shape: 'cube', n: ['Lembur Sprint!', 'Rasio 7:3!', 'Asap Kantor!', 'Jam Lembur!'] },
+        saitomo: { c1: 0xf2d21a, c2: 0xd0202a, shape: 'sphere', solid: true, n: ['Lari Santai!', 'Pukulan Biasa!', 'Asap Diskon!', 'Cape Sakti!'] },
+        robo:    { c1: 0x30e0ff, c2: 0x8890a0, shape: 'cube', n: ['Mode Turbo!', 'Pulsa Listrik!', 'Uap Knalpot!', 'Medan Magnet!'] },
+        drakulo: { c1: 0xc01a30, c2: 0x6a2a90, shape: 'octa', solid: true, n: ['Terbang Kelelawar!', 'Jeritan Malam!', 'Kabut Kelelawar!', 'Jubah Darah!'] }
+      };
+      const FXI = { DASH: 0, SHOCKWAVE: 1, SMOKE: 2, TURBO: 3 };
+      const heroFx = () => HFX[hero.id] || HFX.maling;
+      const SHAPES = {
+        sphere: () => new THREE.SphereGeometry(1.12, 14, 10), ico: () => new THREE.IcosahedronGeometry(1.2, 1),
+        octa: () => new THREE.OctahedronGeometry(1.3), dodeca: () => new THREE.DodecahedronGeometry(1.2), cube: () => new THREE.BoxGeometry(1.7, 1.7, 1.7)
+      };
+      function styleShield(m) {
+        const f = heroFx();
+        m.shieldBubble.geometry = SHAPES[f.shape]();
+        m.shieldBubble.material = new THREE.MeshBasicMaterial({ color: f.c1, transparent: true, opacity: f.solid ? 0.22 : 0.4, wireframe: !f.solid, side: THREE.DoubleSide });
+      }
+
+      // Dekorasi lantai per tempat: [warna bercak, warna titik kecil]
+      const DEC = {
+        konoho: [[0x6aa84f, 0x7fb85a, 0x5a9a44], [0xf4f4f4, 0xffc928, 0xff9ab0]],
+        namik: [[0x3d9a58, 0x2f8a6a, 0x5fc07a], [0x4ac8ff, 0xf4f4f4, 0x9be6ff]],
+        laut: [[0x7a4f26, 0x8a5a2a, 0x6a4420], [0xd8c8a0, 0x3a2a1a, 0xf4f4f4]],
+        karakuro: [[0x3a3a46, 0x55555f, 0x2f2f3a], [0xf4f4f4, 0xe8c050, 0xe8c050]],
+        shibuyu: [[0x3a2a60, 0x2a2a50, 0x4a2a7a], [0xff4fa0, 0x30d0ff, 0xf4f4f4]],
+        saitomo_city: [[0x6a707a, 0x9a9faa, 0x5a606a], [0x5a5f6a, 0xd8d8d8, 0xa8aeb8]]
+      };
+
+      // Musik prosedural: lagu lengkap per tempat (akor + bass + melodi + drum), 4 bar berulang
+      const CQ = { M: [0, 4, 7], m: [0, 3, 7], p: [0, 7, 12] };
+      const MUS = {
+        alun:         { t: 'Siang di Alun', bpm: 126, root: 220, q: 'M', prog: [0, 5, 7, 5], sc: [0, 2, 4, 5, 7, 9, 11], w: 'square', dr: 'rock', lead: [4, -1, 2, -1, 4, -1, 5, -1, 4, -1, 2, -1, 0, -1, 2, -1] },
+        konoho:       { t: 'Angin Desa', bpm: 92, root: 196, q: 'm', prog: [0, 0, 8, 7], sc: [0, 2, 3, 7, 8], w: 'triangle', dr: 'soft', lead: [0, -1, -1, 2, -1, 3, -1, -1, 4, -1, 3, -1, 2, -1, -1, -1] },
+        namik:        { t: 'Langit Hijau', bpm: 104, root: 174.6, q: 'M', prog: [0, 2, 4, 2], sc: [0, 2, 4, 6, 7, 9, 11], w: 'sine', dr: 'soft', arp: 1, lead: [0, -1, 2, -1, 4, -1, 6, -1, 4, -1, 2, -1, 1, -1, -1, -1] },
+        laut:         { t: 'Layar Terkembang', bpm: 138, root: 196, q: 'M', prog: [0, 0, 5, 7], sc: [0, 2, 4, 5, 7, 9, 11], w: 'triangle', dr: 'rock', lead: [0, -1, 2, 4, -1, 4, 5, -1, 4, -1, 2, -1, 0, 2, -1, -1] },
+        karakuro:     { t: 'Senja Karakuro', bpm: 80, root: 164.8, q: 'm', prog: [0, 8, 3, 10], sc: [0, 2, 3, 5, 7, 8, 10], w: 'triangle', dr: 'soft', arp: 1, lead: [0, -1, -1, 2, -1, -1, 4, -1, 3, -1, -1, 2, -1, -1, 0, -1] },
+        shibuyu:      { t: 'Lampu Neon', bpm: 122, root: 146.8, q: 'm', prog: [0, 0, 8, 10], sc: [0, 3, 5, 7, 10], w: 'sawtooth', dr: 'four', arp: 1, lead: [0, 0, -1, 2, -1, 0, 3, -1, 4, -1, 3, -1, 2, -1, 0, -1] },
+        saitomo_city: { t: 'Pukulan Terakhir', bpm: 140, root: 164.8, q: 'p', prog: [0, 0, 5, 7], sc: [0, 2, 4, 7, 9], w: 'square', dr: 'rock', lead: [0, -1, 0, 2, -1, 4, -1, 3, -1, 2, -1, 0, -1, 2, 3, -1] }
+      };
+      sfx.noise = function (dur, g, hp) {
+        if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+        if (!this._nb) {
+          const b = this.ctx.createBuffer(1, this.ctx.sampleRate * 0.5, this.ctx.sampleRate), a = b.getChannelData(0);
+          for (let i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1;
+          this._nb = b;
+        }
+        const n = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), gn = this.ctx.createGain(), t = this.ctx.currentTime;
+        n.buffer = this._nb; f.type = 'highpass'; f.frequency.value = hp;
+        gn.gain.setValueAtTime(g, t); gn.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        n.connect(f); f.connect(gn); gn.connect(this.ctx.destination);
+        n.start(t); n.stop(t + dur);
+      };
+      let musTimer = null;
+      function stopMusic() { clearInterval(musTimer); musTimer = null; }
+      function startMusic(id) {
+        stopMusic();
+        const m = MUS[id] || MUS.alun, q = CQ[m.q], sd = 60 / m.bpm / 4;
+        const hz = (semi, o) => m.root * o * Math.pow(2, semi / 12);
+        let st = 0;
+        musTimer = setInterval(() => {
+          if (document.hidden) return;
+          const s = st % 16, bar = (st >> 4) % 4, cr = m.prog[bar];
+          st++;
+          if (s === 0) q.forEach((n) => { const f = hz(cr + n, 1); sfx.tone(f, f, sd * 15, 'sine', 0.03); });
+          if (s % 4 === 0 || (m.dr === 'four' && s % 4 === 2)) { const f = hz(cr, 0.5); sfx.tone(f, f, sd * 2.5, 'triangle', 0.12); }
+          if (m.arp && s % 2 === 0) { const f = hz(cr + q[(s >> 1) % 3], 2); sfx.tone(f, f, sd * 1.5, 'triangle', 0.04); }
+          const d = m.lead[s];
+          if (d >= 0) { const f = hz(m.sc[(d + [0, 0, 2, 1][bar]) % m.sc.length], 2); sfx.tone(f, f, sd * 1.9, m.w, m.w === 'sawtooth' ? 0.045 : 0.065); }
+          if ((m.dr === 'rock' && (s === 0 || s === 8 || s === 10)) || (m.dr === 'four' && s % 4 === 0) || (m.dr === 'soft' && (s === 0 || s === 8))) sfx.tone(140, 42, 0.14, 'sine', 0.18);
+          if (m.dr !== 'soft' && (s === 4 || s === 12)) sfx.noise(0.12, 0.08, 1500);
+          if ((m.dr === 'rock' && s % 2 === 0) || (m.dr !== 'rock' && s % 4 === 2)) sfx.noise(0.04, 0.035, 7000);
+        }, sd * 1000);
+      }
+      // Nyalakan audio di semua jenis sentuhan/klik (beberapa HP baru mengizinkan saat jari diangkat)
+      ['pointerup', 'touchend', 'click', 'keydown'].forEach((ev) => window.addEventListener(ev, () => sfx.unlock(), { passive: true, capture: true }));
+
+      function themeObs(t) {
+        const g = new THREE.Group(); let c;
+        if (t === 'rock') { const m = put(g, new THREE.DodecahedronGeometry(1.0, 0), 0x8a8f99, 0, 0.7, 0); m.scale.set(1, 0.8, 1); c = { kind: 'circle', r: 0.85 }; }
+        else if (t === 'crate') { bx(g, 1.3, 1.3, 1.3, 0xb8793f, 0, 0.65, 0); bx(g, 1.4, 0.12, 1.4, 0x7a4a20, 0, 1.3, 0); c = { kind: 'box', hw: 0.66, hd: 0.66 }; }
+        else if (t === 'stall') { bx(g, 2.2, 0.9, 1.2, 0xb8793f, 0, 0.45, 0); bx(g, 2.5, 0.14, 1.5, 0xd0202a, 0, 1.9, 0); bx(g, 0.1, 1.4, 0.1, 0x6b4428, -1.1, 1.0, 0.5); bx(g, 0.1, 1.4, 0.1, 0x6b4428, 1.1, 1.0, 0.5); c = { kind: 'box', hw: 1.15, hd: 0.6 }; }
+        else if (t === 'ntree') { cy(g, 0.18, 0.28, 3.4, 0x6bbf6a, 0, 1.7, 0); sp(g, 0.7, 0x3fa65a, 0, 3.6, 0); c = { kind: 'circle', r: 0.4 }; }
+        else if (t === 'dome') { put(g, new THREE.SphereGeometry(1.2, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), 0xf4f4f4, 0, 0, 0); bx(g, 0.5, 0.8, 0.2, 0x2a3a5a, 0, 0.4, 1.1); c = { kind: 'circle', r: 1.15 }; }
+        else if (t === 'barrel') { cy(g, 0.5, 0.5, 1.0, 0x8a5a2a, 0, 0.5, 0); cy(g, 0.53, 0.53, 0.1, 0x3a2a1a, 0, 0.3, 0); cy(g, 0.53, 0.53, 0.1, 0x3a2a1a, 0, 0.75, 0); c = { kind: 'circle', r: 0.52 }; }
+        else if (t === 'mast') { cy(g, 0.14, 0.18, 4.5, 0x6b4428, 0, 2.25, 0); bx(g, 1.8, 2.0, 0.06, 0xf4f4f4, 0, 3.2, 0); c = { kind: 'circle', r: 0.3 }; }
+        else if (t === 'house') { bx(g, 3, 1.6, 2.6, 0xf4efe0, 0, 0.8, 0); bx(g, 3.3, 0.3, 2.9, 0xd0602a, 0, 1.75, 0); bx(g, 0.6, 0.9, 0.1, 0x6b4428, 0, 0.45, 1.3); c = { kind: 'box', hw: 1.5, hd: 1.3 }; }
+        else if (t === 'ruin') { bx(g, 2.4, 2.2, 1.6, 0x9aa0aa, 0, 1.1, 0); bx(g, 1.6, 0.5, 1.2, 0x7a808a, 0.3, 2.4, 0, 0, 0.35); c = { kind: 'box', hw: 1.2, hd: 0.8 }; }
+        else if (t === 'neon') { cy(g, 0.1, 0.1, 2.6, 0x2a2a3a, 0, 1.3, 0); bx(g, 1.8, 0.8, 0.12, glowMat(0xff4fa0), 0, 2.8, 0); c = { kind: 'circle', r: 0.3 }; }
+        else if (t === 'vending') { bx(g, 0.9, 1.8, 0.8, 0x2a6ad0, 0, 0.9, 0); bx(g, 0.7, 1.1, 0.05, glowMat(0x9be6ff), 0, 1.1, 0.42); c = { kind: 'box', hw: 0.45, hd: 0.4 }; }
+        else return null;
+        return { mesh: g, collider: c, type: t };
+      }
+
+      function makeGround(a, b, line) {
+        const cv = document.createElement('canvas'); cv.width = cv.height = 512;
+        const x = cv.getContext('2d');
+        x.fillStyle = a; x.fillRect(0, 0, 512, 512);
+        x.fillStyle = b;
+        for (let gy = 0; gy < 8; gy++) for (let gx = 0; gx < 8; gx++) if ((gx * 5 + gy * 3) % 4 < 2) x.fillRect(gx * 64 + 2, gy * 64 + 2, 60, 60);
+        x.strokeStyle = line; x.lineWidth = 5; x.setLineDash([30, 22]); x.strokeRect(2.5, 2.5, 507, 507);
+        const t = new THREE.CanvasTexture(cv);
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(10, 10); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4;
+        return t;
+      }
 
       // =========================================================================
       // 7. CHARACTER BUILDERS (Thief & Police)
@@ -843,6 +1104,8 @@
       // 8. PROCEDURAL OBSTACLE BUILDERS (Walls, Benches, Bins, Cars, Trees, Lamps)
       // =========================================================================
       function createObstacleMesh(type) {
+        const th = themeObs(type);
+        if (th) return th;
         const g = new THREE.Group();
         let collider = { kind: 'circle', r: 0.7 };
 
@@ -1013,7 +1276,7 @@
         obstacles.push(obs);
       }
 
-      const thiefModel = createThiefModel();
+      let thiefModel = createThiefModel();
       scene.add(thiefModel.root);
 
       const cops = [];
@@ -1231,7 +1494,7 @@
       };
 
       function updateTouches(e) {
-        if (!e.target.closest || !e.target.closest('button')) {
+        if (state.mode === 'playing' && (!e.target.closest || !e.target.closest('button'))) {
           e.preventDefault();
         }
         const mid = window.innerWidth * 0.5;
@@ -1239,7 +1502,7 @@
         let right = false;
         for (let i = 0; i < e.touches.length; i++) {
           const t = e.touches[i];
-          if (t.target && t.target.closest && t.target.closest('button')) continue;
+          if (t.target && t.target.closest && t.target.closest('button, .card')) continue;
           if (t.clientX < mid) left = true;
           else right = true;
         }
@@ -1257,7 +1520,7 @@
 
       // Mouse fallback for desktop preview (Left/Right screen click OR Left/Right mouse button)
       window.addEventListener('mousedown', (e) => {
-        if (e.target.closest && e.target.closest('button')) return;
+        if (e.target.closest && e.target.closest('button, .card')) return;
         sfx.unlock();
         if (e.button === 0) {
           if (e.clientX < window.innerWidth * 0.5) {
@@ -1336,7 +1599,7 @@
           const p = state.storedPower;
           state.storedPower = null;
           state.dualLockTimer = 0.35; // avoid immediate dash right after power-up
-          showToast(p.toast, 1.5);
+          showToast(heroFx().n[FXI[p.id]] || p.toast, 1.5);
           sfx.playPowerUse();
 
           if (p.id === 'SHOCKWAVE') {
@@ -1345,6 +1608,8 @@
             shockRingMesh.position.set(state.playerX, 0.14, state.playerZ);
             shockRingMesh.scale.setScalar(1);
             shockRingMat.opacity = 0.9;
+            shockRingMat.color.setHex(heroFx().c1);
+            spawnParticles(state.playerX, 0.6, state.playerZ, 16, heroFx().c2, 9, 1.1, 0.5);
             state.cameraShake = 0.35;
             cops.forEach((c) => {
               if (!c.active || c.state === 'knocked') return;
@@ -1355,7 +1620,7 @@
               }
             });
           } else if (p.id === 'SMOKE') {
-            spawnParticles(state.playerX, 0.9, state.playerZ, 26, 0x9ca3af, 7.5, 2.2, 1.1);
+            spawnParticles(state.playerX, 0.9, state.playerZ, 26, heroFx().c2, 7.5, 2.2, 1.1);
             cops.forEach((c) => {
               if (!c.active || c.state === 'knocked') return;
               const dx = c.x - state.playerX;
@@ -1377,7 +1642,8 @@
           state.dashTimer = CONFIG.dashDuration;
           state.dashCooldown = CONFIG.dashCooldown;
           sfx.playDash();
-          spawnParticles(state.playerX, 0.4, state.playerZ, 8, 0xffcf33, 5.5, 0.9, 0.35);
+          showToast(heroFx().n[0], 0.7);
+          spawnParticles(state.playerX, 0.4, state.playerZ, 12, heroFx().c1, 5.5, 0.9, 0.35);
         }
       }
 
@@ -1443,6 +1709,7 @@
 
         timerText.textContent = '0.0';
         koText.textContent = '0';
+        resetCoins();
         updatePowerHUD();
       }
 
@@ -1483,6 +1750,7 @@
         finalTime.textContent = state.elapsed.toFixed(1) + 's';
         finalBest.textContent = bestScore.toFixed(1) + 's';
         finalKo.textContent = String(state.koCount);
+        finalCoinsEl.textContent = String(runCoins);
         newRecordPill.classList.toggle('show', isNewBest);
 
         setTimeout(() => {
@@ -1605,6 +1873,157 @@
         new ResizeObserver(() => updateCameraLayout()).observe(rootEl);
       }
       syncFullscreenUI();
+
+      // =========================================================================
+      // MENU, TOKO, KOIN, GANTI KARAKTER & TEMPAT
+      // =========================================================================
+      const $ = (id) => document.getElementById(id);
+      const hx = (n) => '#' + n.toString(16).padStart(6, '0');
+      const LS = {
+        get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+        set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } }
+      };
+      let coins = LS.get('mg_coins', 0);
+      const owned = LS.get('mg_owned', {});
+      const sel = LS.get('mg_sel', { c: 'maling', p: 'alun' });
+      owned.maling = 1; owned.alun = 1;
+      if (!CHARS.some((c) => c.id === sel.c) || !owned[sel.c]) sel.c = 'maling';
+      if (!PLACES.some((p) => p.id === sel.p) || !owned[sel.p]) sel.p = 'alun';
+      const saveAll = () => { LS.set('mg_coins', coins); LS.set('mg_owned', owned); LS.set('mg_sel', sel); };
+      const coinText = $('coin-text');
+      const finalCoinsEl = $('final-coins');
+      sfx.playCoin = function () { this.tone(900, 1400, 0.09, 'square', 0.07); };
+
+      function rebuildEnemies() {
+        cops.forEach((c) => {
+          scene.remove(c.model.root);
+          const m = place.en ? buildHuman(ENEMY[place.en]) : createCopModel();
+          m.root.visible = false;
+          scene.add(m.root);
+          c.model = m;
+          c.active = false;
+        });
+      }
+
+      function applyPlace(id) {
+        place = PLACES.find((p) => p.id === id) || PLACES[0];
+        const p = place;
+        if (p.g) { if (!p.tex) p.tex = makeGround(p.g[0], p.g[1], p.g[2]); groundMat.map = p.tex; } else groundMat.map = groundTex;
+        groundMat.needsUpdate = true;
+        scene.background.setHex(p.sky);
+        scene.fog.color.setHex(p.sky);
+        hemiLight.intensity = p.hi;
+        sunLight.intensity = p.si;
+        sunLight.color.setHex(p.sc || 0xfff5e0);
+        if (decorRef) { decorRef.visible = true; const q = DEC[p.id]; decorSet(q ? q[0] : [0x4f9a5a, 0x5fae63, 0x3f8f6a], q ? q[1] : [0xffc928, 0xe0344a, 0xf4f5f0]); updateWorldDecor(0, 0); }
+        if (skyline) skyline.children.forEach((b, i) => b.material.color.setHex(p.sk[i % p.sk.length]));
+        obstacles.forEach((o, i) => {
+          scene.remove(o.mesh);
+          const n = createObstacleMesh(p.obs[i % p.obs.length]);
+          o.mesh = n.mesh; o.collider = n.collider; o.type = n.type;
+          o.active = false; o.mesh.visible = false;
+          scene.add(o.mesh);
+        });
+        rebuildEnemies();
+        startMusic(p.id);
+      }
+
+      function applyHero(id) {
+        hero = CHARS.find((c) => c.id === id) || CHARS[0];
+        scene.remove(thiefModel.root);
+        thiefModel = hero.d ? buildHuman(hero.d) : createThiefModel();
+        styleShield(thiefModel);
+        scene.add(thiefModel.root);
+      }
+
+      // ---- Menu UI ----
+      const avatar = (c) => { const d = c.av || c.d; return `<i class="av" style="--s:${hx(d.skin)};--t:${hx(d.top)};--h:${hx(d.hc === undefined ? d.skin : d.hc)}"></i>`; };
+      const placeAv = (p) => `<i class="av pl" style="--a:${hx(p.sky)};--b:${p.g ? p.g[0] : '#7a92c2'}"></i>`;
+      function renderMenu() {
+        $('menu-coins').textContent = coins;
+        const row = (k, it, av) => {
+          const own = owned[it.id], on = sel[k] === it.id;
+          return `<div class="item${on ? ' sel' : ''}">${av}<div class="meta"><b>${it.name}</b><small>${it.desc}</small></div><button type="button" class="buy${own ? '' : ' price'}" data-k="${k}" data-id="${it.id}"${on ? ' disabled' : ''}>${on ? 'Dipakai' : own ? 'Pakai' : 'Beli ' + it.price}</button></div>`;
+        };
+        $('tab-chars').innerHTML = CHARS.map((c) => row('c', c, avatar(c))).join('');
+        $('tab-places').innerHTML = PLACES.map((p) => row('p', p, placeAv(p))).join('');
+        $('sum-c').textContent = hero.name;
+        $('sum-p').textContent = place.name;
+        $('sum-m').textContent = 'Tempat, musik: ' + (MUS[place.id] || MUS.alun).t;
+      }
+      ['tab-chars', 'tab-places'].forEach((tid) => $(tid).addEventListener('click', (e) => {
+        const b = e.target.closest('button');
+        if (!b || b.disabled) return;
+        sfx.unlock();
+        const k = b.dataset.k, it = (k === 'c' ? CHARS : PLACES).find((x) => x.id === b.dataset.id);
+        if (!owned[it.id]) {
+          if (coins < it.price) { b.textContent = 'Koin kurang!'; b.classList.add('no'); setTimeout(renderMenu, 900); return; }
+          coins -= it.price; owned[it.id] = 1; sfx.playPickup();
+        }
+        sel[k] = it.id; saveAll();
+        if (k === 'c') applyHero(it.id); else applyPlace(it.id);
+        resetWorld();
+        renderMenu();
+      }));
+      document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', (e) => {
+        e.stopPropagation();
+        sfx.unlock();
+        document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));
+        ['main', 'chars', 'places'].forEach((n) => { $('tab-' + n).hidden = n !== t.dataset.tab; });
+      }));
+      bindButton($('btn-menu'), () => {
+        gameoverOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        state.mode = 'start';
+        resetWorld();
+        renderMenu();
+      });
+
+      // ---- Koin di jalan (sedikit saja: maks 4 aktif sekaligus) ----
+      const coinPool = [];
+      for (let i = 0; i < 6; i++) {
+        const g = new THREE.Group();
+        const m = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 16), MATS.gold);
+        m.rotation.x = Math.PI / 2; m.position.y = 0.95; m.castShadow = true;
+        g.add(m); g.visible = false; scene.add(g);
+        coinPool.push({ mesh: g, disc: m, active: false, x: 0, z: 0 });
+      }
+      let runCoins = 0, coinTimer = 1.5;
+      function resetCoins() {
+        runCoins = 0; coinTimer = 1.2;
+        coinText.textContent = '0';
+        coinPool.forEach((c) => { c.active = false; c.mesh.visible = false; });
+      }
+      function updateCoins(dt, now) {
+        coinTimer -= dt;
+        if (coinTimer <= 0) {
+          coinTimer = 2.6 + Math.random() * 2.2;
+          const slot = coinPool.filter((c) => c.active).length < 4 && coinPool.find((c) => !c.active);
+          if (slot) {
+            const a = state.heading + (Math.random() - 0.5) * 1.0, d = 16 + Math.random() * 14;
+            const x = state.playerX + Math.sin(a) * d, z = state.playerZ + Math.cos(a) * d;
+            if (!hitsAnyObstacle(x, z, 1.4)) { slot.active = true; slot.x = x; slot.z = z; slot.mesh.position.set(x, 0, z); slot.mesh.visible = true; }
+          }
+        }
+        coinPool.forEach((c, i) => {
+          if (!c.active) return;
+          c.mesh.rotation.y += 4 * dt;
+          c.disc.position.y = 0.95 + Math.sin(now * 0.006 + i) * 0.12;
+          const dx = c.x - state.playerX, dz = c.z - state.playerZ, d2 = dx * dx + dz * dz;
+          if (d2 < 1.25 * 1.25) {
+            c.active = false; c.mesh.visible = false;
+            coins++; runCoins++;
+            coinText.textContent = String(runCoins);
+            LS.set('mg_coins', coins);
+            sfx.playCoin();
+            spawnParticles(c.x, 1.0, c.z, 6, 0xffc928, 4, 0.6, 0.35);
+          } else if (d2 > 70 * 70) { c.active = false; c.mesh.visible = false; }
+        });
+      }
+
+      applyPlace(sel.p);
+      applyHero(sel.c);
+      renderMenu();
 
       // Initialize start scene with obstacles visible in background
       resetWorld();
@@ -1747,7 +2166,7 @@
               0.15,
               state.playerZ - fz * 0.4,
               1,
-              state.dashTimer > 0 ? 0xffcf33 : 0xd6d1c4,
+              state.dashTimer > 0 ? heroFx().c1 : 0xd6d1c4,
               1.6,
               state.dashTimer > 0 ? 0.85 : 0.55,
               0.28
@@ -1759,12 +2178,12 @@
           if (hitObs) {
             if (state.shieldTimer > 0) {
               // Turbo Shield smashes obstacle away & respawns it far ahead
-              spawnParticles(hitObs.x, 1.0, hitObs.z, 12, 0xffcf33, 7, 1.3, 0.5);
+              spawnParticles(hitObs.x, 1.0, hitObs.z, 12, heroFx().c1, 7, 1.3, 0.5);
               hitObs.active = false;
               placeObstacleFar(hitObs, CONFIG.obstacleSpawnMin, CONFIG.obstacleSpawnMax, true);
               sfx.playKO();
             } else {
-              endGame('Kamu menabrak rintangan di alun-alun!', 'BRAKK!');
+              endGame('Kamu menabrak rintangan di ' + place.name + '!', 'BRAKK!');
             }
           }
 
@@ -1805,6 +2224,8 @@
               p.mesh.visible = false;
             }
           }
+
+          updateCoins(dt, now);
 
           // Difficulty Escalation & Police Spawning
           const escalation = Math.min(1, state.elapsed / 75);
@@ -1908,7 +2329,7 @@
                 knockOutCop(c, c.x - state.playerX, c.z - state.playerZ);
                 continue;
               } else {
-                endGame('Kamu tertangkap oleh polisi!', 'TERTANGKAP!');
+                endGame('Kamu tertangkap ' + place.ct + '!', 'TERTANGKAP!');
                 break;
               }
             }
