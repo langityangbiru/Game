@@ -272,6 +272,17 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
 
   <script>
+    (function () {
+      function note(msg) {
+        var n = document.querySelector('#start-overlay .pc-note');
+        if (n) { n.textContent = msg; n.style.opacity = 1; }
+      }
+      if (!window.THREE) note('Three.js gagal dimuat. Cek koneksi internet lalu muat ulang.');
+      window.addEventListener('error', function (e) { note('Error: ' + (e.message || 'tidak diketahui')); });
+    })();
+  </script>
+
+  <script>
     (() => {
       'use strict';
 
@@ -378,15 +389,4 @@
         }
         playGameOver() {
           this.tone(320, 95, 0.38, 'sawtooth', 0.18);
-          setTimeout(() => this.tone(220, 70, 0.42, 'square', 0.14), 110);
-        }
-      }
-
-      const sfx = new SoundFX();
-
-      // =========================================================================
-      // 3. DOM ELEMENTS & UI HELPERS
-      // =========================================================================
-      const canvas = document.getElementById('game-canvas');
-      const fxLeft = document.getElementById('fx-left');
-      const fxRight =
+          setTimeout(() => this.tone(220, 70, 0.42
