@@ -389,4 +389,1614 @@
         }
         playGameOver() {
           this.tone(320, 95, 0.38, 'sawtooth', 0.18);
-          setTimeout(() => this.tone(220, 70, 0.42
+          setTimeout(() => this.tone(220, 70, 0.42, 'square', 0.14), 110);
+        }
+      }
+
+      const sfx = new SoundFX();
+
+      // =========================================================================
+      // 3. DOM ELEMENTS & UI HELPERS
+      // =========================================================================
+      const canvas = document.getElementById('game-canvas');
+      const fxLeft = document.getElementById('fx-left');
+      const fxRight = document.getElementById('fx-right');
+      const timerText = document.getElementById('timer-text');
+      const bestText = document.getElementById('best-text');
+      const koText = document.getElementById('ko-text');
+      const powerIndicator = document.getElementById('power-indicator');
+      const powerLabel = document.getElementById('power-label');
+      const dashBarWrap = document.getElementById('dash-bar-wrap');
+      const dashBarFill = document.getElementById('dash-bar-fill');
+      const liveHint = document.getElementById('live-hint');
+      const toastBanner = document.getElementById('toast-banner');
+
+      const startOverlay = document.getElementById('start-overlay');
+      const gameoverOverlay = document.getElementById('gameover-overlay');
+      const gameoverBadge = document.getElementById('gameover-badge');
+      const gameoverTitle = document.getElementById('gameover-title');
+      const gameoverReason = document.getElementById('gameover-reason');
+      const newRecordPill = document.getElementById('new-record-pill');
+      const finalTime = document.getElementById('final-time');
+      const finalBest = document.getElementById('final-best');
+      const finalKo = document.getElementById('final-ko');
+
+      const btnStart = document.getElementById('btn-start');
+      const btnRestart = document.getElementById('btn-restart');
+      const btnSound = document.getElementById('btn-sound');
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      const btnExitFullscreen = document.getElementById('btn-exit-fullscreen');
+
+      let bestScore = parseFloat(localStorage.getItem(STORAGE_KEY_BEST) || '0') || 0;
+      bestText.textContent = bestScore.toFixed(1) + 's';
+      btnSound.textContent = sfx.muted ? 'Senyap' : 'Suara';
+
+      let toastTimer = 0;
+      function showToast(text, duration = 1.35) {
+        toastBanner.textContent = text;
+        toastBanner.classList.add('show');
+        toastTimer = duration;
+      }
+
+      // =========================================================================
+      // 4. THREE.JS SCENE, RENDERER & LIGHTING (Mobile 60 FPS Optimized)
+      // =========================================================================
+      const renderer = new THREE.WebGLRenderer({
+        canvas,
+        antialias: window.devicePixelRatio < 2,
+        powerPreference: 'high-performance'
+      });
+      // Cap pixel ratio for crisp visuals + rock-solid 60 FPS on phones
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+
+      const scene = new THREE.Scene();
+      const SKY_COLOR = 0xc6d9f4;
+      scene.background = new THREE.Color(SKY_COLOR);
+      scene.fog = new THREE.Fog(SKY_COLOR, 48, 98);
+
+      const camera = new THREE.PerspectiveCamera(44, 1, 0.5, 140);
+
+      // Warm sunny park daylight
+      const hemiLight = new THREE.HemisphereLight(0xf2f6ff, 0x6d7fa8, 0.86);
+      scene.add(hemiLight);
+
+      const sunLight = new THREE.DirectionalLight(0xfff5e0, 0.95);
+      sunLight.position.set(22, 34, 18);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.set(1024, 1024);
+      sunLight.shadow.camera.near = 5;
+      sunLight.shadow.camera.far = 88;
+      const shadowSpan = 28;
+      sunLight.shadow.camera.left = -shadowSpan;
+      sunLight.shadow.camera.right = shadowSpan;
+      sunLight.shadow.camera.top = shadowSpan;
+      sunLight.shadow.camera.bottom = -shadowSpan;
+      sunLight.shadow.bias = -0.0008;
+      scene.add(sunLight);
+      scene.add(sunLight.target);
+
+      function updateCameraLayout() {
+        const w = Math.max(1, Math.round(window.innerWidth));
+        const h = Math.max(1, Math.round(window.innerHeight));
+        const aspect = w / h;
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+        renderer.setSize(w, h, false);
+        camera.aspect = aspect;
+        // Widen vertical FOV automatically in Portrait so horizontal road/plaza view remains generous
+        camera.fov = aspect < 1 ? Math.min(62, 44 / Math.pow(aspect, 0.44)) : 44;
+        camera.updateProjectionMatrix();
+      }
+      updateCameraLayout();
+
+      // =========================================================================
+      // 5. PROCEDURAL TEXTURES (Ground Plaza & Thief Stripes)
+      // =========================================================================
+      function createPlazaTexture() {
+        const size = 512;
+        const c = document.createElement('canvas');
+        c.width = size;
+        c.height = size;
+        const ctx = c.getContext('2d');
+
+        // Mid-tone blue paving so characters and the yellow lines stand out
+        ctx.fillStyle = '#7a92c2';
+        ctx.fillRect(0, 0, size, size);
+        const step = size / 8;
+        for (let gy = 0; gy < 8; gy++) {
+          for (let gx = 0; gx < 8; gx++) {
+            const r = Math.abs(Math.sin(gx * 12.9898 + gy * 78.233) * 43758.5453) % 1;
+            const light = 128 + Math.floor(r * 22) + ((gx + gy) % 2 ? 6 : 0);
+            ctx.fillStyle = `rgb(${light - 8}, ${light + 14}, ${light + 52})`;
+            ctx.fillRect(gx * step + 2, gy * step + 2, step - 4, step - 4);
+          }
+        }
+        // Soft paver joints
+        ctx.strokeStyle = 'rgba(16, 26, 58, 0.22)';
+        ctx.lineWidth = 2;
+        for (let i = 1; i < 8; i++) {
+          ctx.beginPath(); ctx.moveTo(i * step, 0); ctx.lineTo(i * step, size); ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(0, i * step); ctx.lineTo(size, i * step); ctx.stroke();
+        }
+        // Dashed yellow road marking on every tile edge
+        ctx.strokeStyle = '#ffc928';
+        ctx.lineWidth = 5;
+        ctx.setLineDash([30, 22]);
+        ctx.strokeRect(2.5, 2.5, size - 5, size - 5);
+
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(10, 10);
+        tex.encoding = THREE.sRGBEncoding;
+        tex.anisotropy = 4;
+        return tex;
+      }
+
+      function createStripeTexture() {
+        const c = document.createElement('canvas');
+        c.width = 128;
+        c.height = 128;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#f4f5f0';
+        ctx.fillRect(0, 0, 128, 128);
+        ctx.fillStyle = '#101a3a';
+        for (let y = 0; y < 128; y += 32) {
+          ctx.fillRect(0, y, 128, 16);
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      // Infinite Ground Plane (240x240, snapped to 24-unit grid increments)
+      const groundTex = createPlazaTexture();
+      const groundGeo = new THREE.PlaneGeometry(240, 240);
+      const groundMat = new THREE.MeshLambertMaterial({ map: groundTex });
+      const groundMesh = new THREE.Mesh(groundGeo, groundMat);
+      groundMesh.rotation.x = -Math.PI / 2;
+      groundMesh.receiveShadow = true;
+      scene.add(groundMesh);
+
+      // ---- Visual-only scenery (no collision, no gameplay effect) ----
+      let updateWorldDecor = () => {};
+      let skyline = null;
+      try {
+      const DECOR_R = 5; // 11x11 tiles around the player
+      const DECOR_PER_TILE = 6;
+      const decorGeo = new THREE.CircleGeometry(1, 14);
+      decorGeo.rotateX(-Math.PI / 2);
+      const decorMesh = new THREE.InstancedMesh(
+        decorGeo,
+        new THREE.MeshLambertMaterial({ color: 0xffffff }),
+        (DECOR_R * 2 + 1) * (DECOR_R * 2 + 1) * DECOR_PER_TILE
+      );
+      decorMesh.frustumCulled = false;
+      scene.add(decorMesh);
+      const decorDummy = new THREE.Object3D();
+      const decorColor = new THREE.Color();
+      const hash = (a, b, k) => {
+        const n = Math.sin(a * 127.1 + b * 311.7 + k * 74.7) * 43758.5453;
+        return n - Math.floor(n);
+      };
+      const PATCH_COLORS = [0x4f9a5a, 0x5fae63, 0x3f8f6a];
+      const FLOWER_COLORS = [0xffc928, 0xe0344a, 0xf4f5f0];
+      let lastDecorKey = '';
+      updateWorldDecor = function (snapX, snapZ) {
+        const key = snapX + ',' + snapZ;
+        if (key === lastDecorKey) return;
+        lastDecorKey = key;
+        const T = CONFIG.worldTileSize;
+        const tx0 = Math.round(snapX / T), tz0 = Math.round(snapZ / T);
+        let n = 0;
+        for (let i = -DECOR_R; i <= DECOR_R; i++) {
+          for (let j = -DECOR_R; j <= DECOR_R; j++) {
+            const tx = tx0 + i, tz = tz0 + j;
+            const has = hash(tx, tz, 1) < 0.62;
+            const cx = (tx + 0.5) * T - T / 2 + (hash(tx, tz, 2) - 0.5) * 10;
+            const cz = (tz + 0.5) * T - T / 2 + (hash(tx, tz, 3) - 0.5) * 10;
+            const rad = 2.4 + hash(tx, tz, 4) * 2.2;
+            for (let k = 0; k < DECOR_PER_TILE; k++) {
+              if (!has) {
+                decorDummy.position.set(0, -5, 0);
+                decorDummy.scale.set(0.001, 0.001, 0.001);
+              } else if (k === 0) {
+                decorDummy.position.set(cx, 0.03, cz);
+                decorDummy.scale.set(rad, 1, rad * (0.75 + hash(tx, tz, 5) * 0.4));
+                decorColor.setHex(PATCH_COLORS[Math.floor(hash(tx, tz, 6) * 3)]);
+              } else {
+                const ang = hash(tx, tz, 10 + k) * 6.283;
+                const dist = hash(tx, tz, 20 + k) * rad * 0.7;
+                decorDummy.position.set(cx + Math.cos(ang) * dist, 0.05, cz + Math.sin(ang) * dist);
+                const fr = 0.22 + hash(tx, tz, 30 + k) * 0.12;
+                decorDummy.scale.set(fr, 1, fr);
+                decorColor.setHex(FLOWER_COLORS[Math.floor(hash(tx, tz, 40 + k) * 3)]);
+              }
+              decorDummy.updateMatrix();
+              decorMesh.setMatrixAt(n, decorDummy.matrix);
+              decorMesh.setColorAt(n, decorColor);
+              n++;
+            }
+          }
+        }
+        decorMesh.instanceMatrix.needsUpdate = true;
+        if (decorMesh.instanceColor) decorMesh.instanceColor.needsUpdate = true;
+      };
+      updateWorldDecor(0, 0);
+
+      // Distant skyline ring that travels with the player (reads as far-away city)
+      skyline = new THREE.Group();
+      const SKY_PALETTE = [0x2a55b8, 0x4a78d8, 0xe0344a, 0xffc928, 0x101a3a, 0x8aa3d0];
+      for (let i = 0; i < 34; i++) {
+        const ang = (i / 34) * Math.PI * 2;
+        const w = 6 + hash(i, 1, 7) * 8;
+        const hgt = 9 + hash(i, 2, 7) * 22;
+        const bld = new THREE.Mesh(
+          new THREE.BoxGeometry(w, hgt, 6 + hash(i, 3, 7) * 5),
+          new THREE.MeshLambertMaterial({ color: SKY_PALETTE[Math.floor(hash(i, 4, 7) * SKY_PALETTE.length)] })
+        );
+        const rr = 72 + hash(i, 5, 7) * 8;
+        bld.position.set(Math.cos(ang) * rr, hgt / 2, Math.sin(ang) * rr);
+        bld.rotation.y = -ang;
+        skyline.add(bld);
+      }
+      scene.add(skyline);
+      } catch (err) {
+        console.warn('Scenery disabled:', err);
+        updateWorldDecor = () => {};
+        skyline = null;
+      }
+
+      // =========================================================================
+      // 6. SHARED GEOMETRIES & MATERIALS (Zero Runtime Allocations)
+      // =========================================================================
+      const MATS = {
+        thiefStripes: new THREE.MeshStandardMaterial({ map: createStripeTexture(), roughness: 0.6 }),
+        darkCloth:    new THREE.MeshStandardMaterial({ color: 0x101a3a, roughness: 0.7 }),
+        skin:         new THREE.MeshStandardMaterial({ color: 0xf4c49c, roughness: 0.75 }),
+        lootSack:     new THREE.MeshStandardMaterial({ color: 0xb98246, roughness: 0.82 }),
+        sackRope:     new THREE.MeshStandardMaterial({ color: 0x6f4720, roughness: 0.85 }),
+        gold:         new THREE.MeshStandardMaterial({ color: 0xffc928, emissive: 0x664400, roughness: 0.35 }),
+
+        copUniform:   new THREE.MeshStandardMaterial({ color: 0x2a55b8, roughness: 0.55 }),
+        copTrim:      new THREE.MeshStandardMaterial({ color: 0x4a78d8, roughness: 0.55 }),
+        copCap:       new THREE.MeshStandardMaterial({ color: 0x101a3a, roughness: 0.6 }),
+        sirenRedOn:   new THREE.MeshBasicMaterial({ color: 0xe0344a }),
+        sirenRedOff:  new THREE.MeshBasicMaterial({ color: 0x4b1218 }),
+        sirenBlueOn:  new THREE.MeshBasicMaterial({ color: 0x269eff }),
+        sirenBlueOff: new THREE.MeshBasicMaterial({ color: 0x112b4a }),
+
+        brick:        new THREE.MeshStandardMaterial({ color: 0xc8453f, roughness: 0.85 }),
+        stoneCap:     new THREE.MeshStandardMaterial({ color: 0xe9ebf2, roughness: 0.75 }),
+        hedge:        new THREE.MeshStandardMaterial({ color: 0x458b3c, roughness: 0.8 }),
+        wood:         new THREE.MeshStandardMaterial({ color: 0xb8793f, roughness: 0.8 }),
+        metalDark:    new THREE.MeshStandardMaterial({ color: 0x1c2340, roughness: 0.55 }),
+        binBody:      new THREE.MeshStandardMaterial({ color: 0x1fa38a, roughness: 0.65 }),
+        trunk:        new THREE.MeshStandardMaterial({ color: 0x6b4428, roughness: 0.9 }),
+        foliage1:     new THREE.MeshStandardMaterial({ color: 0x3f9a57, roughness: 0.8 }),
+        foliage2:     new THREE.MeshStandardMaterial({ color: 0x56ad5e, roughness: 0.8 }),
+        lampGlobe:    new THREE.MeshBasicMaterial({ color: 0xfff2b2 }),
+        carGlass:     new THREE.MeshStandardMaterial({ color: 0x223044, roughness: 0.25 }),
+        carTire:      new THREE.MeshStandardMaterial({ color: 0x1a1c22, roughness: 0.85 }),
+        shadowDisc:   new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false }),
+        shieldAura:   new THREE.MeshBasicMaterial({ color: 0xffc928, transparent: true, opacity: 0.35, wireframe: true })
+      };
+
+      const CAR_PAINTS = [0xe0344a, 0xffc928, 0x5ea0ff, 0xf4f5f0, 0xf27127, 0x1fa38a].map(
+        (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.42, metalness: 0.1 })
+      );
+
+      // =========================================================================
+      // 7. CHARACTER BUILDERS (Thief & Police)
+      // =========================================================================
+      function createThiefModel() {
+        const root = new THREE.Group();
+
+        // Soft blob shadow disc underneath
+        const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.68, 16), MATS.shadowDisc);
+        shadow.rotation.x = -Math.PI / 2;
+        shadow.position.y = 0.03;
+        root.add(shadow);
+
+        const bodyPivot = new THREE.Group();
+        root.add(bodyPivot);
+
+        // Striped Capsule Torso
+        const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.36, 0.52, 6, 12), MATS.thiefStripes);
+        torso.position.y = 0.96;
+        torso.castShadow = true;
+        bodyPivot.add(torso);
+
+        // Head + Beanie + Robber Mask
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 12), MATS.skin);
+        head.position.y = 1.62;
+        head.castShadow = true;
+        bodyPivot.add(head);
+
+        const mask = new THREE.Mesh(new THREE.CylinderGeometry(0.285, 0.285, 0.14, 14), MATS.darkCloth);
+        mask.position.y = 1.63;
+        bodyPivot.add(mask);
+
+        const beanie = new THREE.Mesh(new THREE.SphereGeometry(0.295, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.55), MATS.darkCloth);
+        beanie.position.y = 1.67;
+        bodyPivot.add(beanie);
+
+        // White eye dots on front (+Z)
+        const eyeGeo = new THREE.BoxGeometry(0.06, 0.04, 0.04);
+        const eyeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
+        eyeL.position.set(-0.09, 1.63, 0.26);
+        const eyeR = new THREE.Mesh(eyeGeo, eyeMat);
+        eyeR.position.set(0.09, 1.63, 0.26);
+        bodyPivot.add(eyeL, eyeR);
+
+        // Loot Sack on the back (-Z)
+        const sackGroup = new THREE.Group();
+        sackGroup.position.set(0, 1.02, -0.44);
+        sackGroup.rotation.x = -0.22;
+        const sack = new THREE.Mesh(new THREE.SphereGeometry(0.35, 12, 10), MATS.lootSack);
+        sack.scale.set(0.95, 1.22, 0.85);
+        sack.castShadow = true;
+        const sackNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.18, 10), MATS.sackRope);
+        sackNeck.position.y = 0.38;
+        const sackCoin = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.04, 10), MATS.gold);
+        sackCoin.rotation.x = Math.PI / 2;
+        sackCoin.position.set(0, -0.02, -0.29);
+        sackGroup.add(sack, sackNeck, sackCoin);
+        bodyPivot.add(sackGroup);
+
+        // Animated Limbs
+        const legGeo = new THREE.CapsuleGeometry(0.11, 0.28, 4, 8);
+        const legL = new THREE.Mesh(legGeo, MATS.darkCloth);
+        legL.position.set(-0.16, 0.34, 0);
+        legL.castShadow = true;
+        const legR = new THREE.Mesh(legGeo, MATS.darkCloth);
+        legR.position.set(0.16, 0.34, 0);
+        legR.castShadow = true;
+
+        const armGeo = new THREE.CapsuleGeometry(0.09, 0.3, 4, 8);
+        const armL = new THREE.Mesh(armGeo, MATS.thiefStripes);
+        armL.position.set(-0.44, 1.02, 0);
+        const armR = new THREE.Mesh(armGeo, MATS.thiefStripes);
+        armR.position.set(0.44, 1.02, 0);
+        bodyPivot.add(legL, legR, armL, armR);
+
+        // Turbo Shield Wireframe Bubble (hidden unless active)
+        const shieldBubble = new THREE.Mesh(new THREE.SphereGeometry(1.12, 14, 10), MATS.shieldAura);
+        shieldBubble.position.y = 1.0;
+        shieldBubble.visible = false;
+        root.add(shieldBubble);
+
+        return { root, bodyPivot, legL, legR, armL, armR, sackGroup, shieldBubble };
+      }
+
+      const copTorsoGeo = new THREE.CapsuleGeometry(0.37, 0.54, 6, 10);
+      const copHeadGeo = new THREE.SphereGeometry(0.27, 12, 10);
+      const copCapGeo = new THREE.CylinderGeometry(0.31, 0.28, 0.14, 12);
+      const copVisorGeo = new THREE.BoxGeometry(0.36, 0.05, 0.18);
+      const copLegGeo = new THREE.CapsuleGeometry(0.11, 0.28, 4, 8);
+      const copSirenBarGeo = new THREE.BoxGeometry(0.34, 0.06, 0.12);
+      const copSirenPodGeo = new THREE.BoxGeometry(0.13, 0.11, 0.12);
+
+      function createCopModel() {
+        const root = new THREE.Group();
+
+        const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.65, 14), MATS.shadowDisc);
+        shadow.rotation.x = -Math.PI / 2;
+        shadow.position.y = 0.03;
+        root.add(shadow);
+
+        const bodyPivot = new THREE.Group();
+        root.add(bodyPivot);
+
+        const torso = new THREE.Mesh(copTorsoGeo, MATS.copUniform);
+        torso.position.y = 0.98;
+        torso.castShadow = true;
+        bodyPivot.add(torso);
+
+        const belt = new THREE.Mesh(new THREE.CylinderGeometry(0.385, 0.385, 0.11, 12), MATS.darkCloth);
+        belt.position.y = 0.78;
+        bodyPivot.add(belt);
+
+        const head = new THREE.Mesh(copHeadGeo, MATS.skin);
+        head.position.y = 1.63;
+        head.castShadow = true;
+        bodyPivot.add(head);
+
+        const cap = new THREE.Mesh(copCapGeo, MATS.copCap);
+        cap.position.y = 1.84;
+        bodyPivot.add(cap);
+
+        const visor = new THREE.Mesh(copVisorGeo, MATS.darkCloth);
+        visor.position.set(0, 1.77, 0.22);
+        bodyPivot.add(visor);
+
+        const badge = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.08, 0.04), MATS.gold);
+        badge.position.set(0, 1.85, 0.29);
+        bodyPivot.add(badge);
+
+        // Head-mounted flashing Red & Blue Siren Lightbar
+        const sirenBar = new THREE.Mesh(copSirenBarGeo, MATS.metalDark);
+        sirenBar.position.y = 1.94;
+        const sirenRed = new THREE.Mesh(copSirenPodGeo, MATS.sirenRedOn);
+        sirenRed.position.set(-0.1, 2.01, 0);
+        const sirenBlue = new THREE.Mesh(copSirenPodGeo, MATS.sirenBlueOff);
+        sirenBlue.position.set(0.1, 2.01, 0);
+        bodyPivot.add(sirenBar, sirenRed, sirenBlue);
+
+        const legL = new THREE.Mesh(copLegGeo, MATS.copCap);
+        legL.position.set(-0.16, 0.34, 0);
+        const legR = new THREE.Mesh(copLegGeo, MATS.copCap);
+        legR.position.set(0.16, 0.34, 0);
+        const armL = new THREE.Mesh(copLegGeo, MATS.copTrim);
+        armL.position.set(-0.44, 1.02, 0);
+        const armR = new THREE.Mesh(copLegGeo, MATS.copTrim);
+        armR.position.set(0.44, 1.02, 0);
+        bodyPivot.add(legL, legR, armL, armR);
+
+        return { root, bodyPivot, legL, legR, armL, armR, sirenRed, sirenBlue };
+      }
+
+      // =========================================================================
+      // 8. PROCEDURAL OBSTACLE BUILDERS (Walls, Benches, Bins, Cars, Trees, Lamps)
+      // =========================================================================
+      function createObstacleMesh(type) {
+        const g = new THREE.Group();
+        let collider = { kind: 'circle', r: 0.7 };
+
+        if (type === 'wall') {
+          // Low Brick Planter Wall
+          const base = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.95, 1.15), MATS.brick);
+          base.position.y = 0.475;
+          base.castShadow = true;
+          base.receiveShadow = true;
+          const cap = new THREE.Mesh(new THREE.BoxGeometry(3.96, 0.16, 1.28), MATS.stoneCap);
+          cap.position.y = 1.02;
+          cap.castShadow = true;
+          const hedge = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.42, 0.72), MATS.hedge);
+          hedge.position.y = 1.28;
+          hedge.castShadow = true;
+          g.add(base, cap, hedge);
+          collider = { kind: 'box', hw: 1.82, hd: 0.54 };
+        } else if (type === 'bench') {
+          const seat = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.14, 0.78), MATS.wood);
+          seat.position.y = 0.52;
+          seat.castShadow = true;
+          const back = new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.46, 0.12), MATS.wood);
+          back.position.set(0, 0.84, -0.32);
+          back.castShadow = true;
+          const legGeo = new THREE.BoxGeometry(0.14, 0.52, 0.72);
+          const legL = new THREE.Mesh(legGeo, MATS.metalDark);
+          legL.position.set(-1.05, 0.26, 0);
+          const legR = new THREE.Mesh(legGeo, MATS.metalDark);
+          legR.position.set(1.05, 0.26, 0);
+          g.add(seat, back, legL, legR);
+          collider = { kind: 'box', hw: 1.18, hd: 0.38 };
+        } else if (type === 'bin') {
+          const body = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.45, 1.1, 12), MATS.binBody);
+          body.position.y = 0.55;
+          body.castShadow = true;
+          const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.14, 12), MATS.metalDark);
+          rim.position.y = 1.12;
+          const cap = new THREE.Mesh(new THREE.SphereGeometry(0.46, 10, 6, 0, Math.PI * 2, 0, Math.PI * 0.5), MATS.metalDark);
+          cap.position.y = 1.18;
+          g.add(body, rim, cap);
+          collider = { kind: 'circle', r: 0.52 };
+        } else if (type === 'car') {
+          const paint = CAR_PAINTS[Math.floor(Math.random() * CAR_PAINTS.length)];
+          const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.96, 0.72, 4.15), paint);
+          chassis.position.y = 0.58;
+          chassis.castShadow = true;
+          chassis.receiveShadow = true;
+          const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.68, 0.58, 2.05), paint);
+          cabin.position.set(0, 1.18, -0.15);
+          cabin.castShadow = true;
+          const glass = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.44, 1.82), MATS.carGlass);
+          glass.position.set(0, 1.16, -0.14);
+          const wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.24, 10);
+          wheelGeo.rotateZ(Math.PI / 2);
+          const wPos = [[-0.95, 0.32, 1.25], [0.95, 0.32, 1.25], [-0.95, 0.32, -1.25], [0.95, 0.32, -1.25]];
+          wPos.forEach(([wx, wy, wz]) => {
+            const w = new THREE.Mesh(wheelGeo, MATS.carTire);
+            w.position.set(wx, wy, wz);
+            g.add(w);
+          });
+          g.add(chassis, cabin, glass);
+          collider = { kind: 'box', hw: 0.92, hd: 1.98 };
+        } else if (type === 'tree') {
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 1.85, 8), MATS.trunk);
+          trunk.position.y = 0.92;
+          trunk.castShadow = true;
+          const crown1 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.38, 0), MATS.foliage1);
+          crown1.position.y = 2.6;
+          crown1.castShadow = true;
+          const crown2 = new THREE.Mesh(new THREE.DodecahedronGeometry(1.02, 0), MATS.foliage2);
+          crown2.position.set(0.35, 3.35, -0.2);
+          g.add(trunk, crown1, crown2);
+          collider = { kind: 'circle', r: 0.52 };
+        } else {
+          // Street Lamp
+          const base = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.34, 0.55, 8), MATS.metalDark);
+          base.position.y = 0.275;
+          const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.13, 3.6, 8), MATS.metalDark);
+          pole.position.y = 2.05;
+          pole.castShadow = true;
+          const globe = new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), MATS.lampGlobe);
+          globe.position.y = 3.95;
+          g.add(base, pole, globe);
+          collider = { kind: 'circle', r: 0.36 };
+        }
+
+        return { mesh: g, collider, type };
+      }
+
+      // =========================================================================
+      // 9. PARTICLE & POWERUP PICKUP POOLS
+      // =========================================================================
+      const particleGeo = new THREE.BoxGeometry(0.34, 0.34, 0.34);
+      const particles = [];
+      for (let i = 0; i < CONFIG.maxParticles; i++) {
+        const mat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 });
+        const mesh = new THREE.Mesh(particleGeo, mat);
+        mesh.visible = false;
+        scene.add(mesh);
+        particles.push({ mesh, mat, active: false, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 1, scale0: 1 });
+      }
+
+      function spawnParticles(x, y, z, count, color, speed = 5, scale = 1, life = 0.45) {
+        let spawned = 0;
+        for (let i = 0; i < particles.length && spawned < count; i++) {
+          const p = particles[i];
+          if (!p.active) {
+            p.active = true;
+            p.mesh.visible = true;
+            p.mesh.position.set(x, y, z);
+            const ang = Math.random() * Math.PI * 2;
+            const spd = speed * (0.4 + Math.random() * 0.8);
+            p.vx = Math.cos(ang) * spd;
+            p.vy = 1.5 + Math.random() * speed * 0.8;
+            p.vz = Math.sin(ang) * spd;
+            p.life = life * (0.75 + Math.random() * 0.45);
+            p.maxLife = p.life;
+            p.scale0 = scale;
+            p.mat.color.setHex(color);
+            p.mat.opacity = 0.85;
+            p.mesh.scale.setScalar(scale);
+            spawned++;
+          }
+        }
+      }
+
+      // Expanding Shockwave Ring visual
+      const shockRingGeo = new THREE.RingGeometry(0.7, 1.0, 28);
+      shockRingGeo.rotateX(-Math.PI / 2);
+      const shockRingMat = new THREE.MeshBasicMaterial({ color: 0x4a8cff, transparent: true, opacity: 0, side: THREE.DoubleSide });
+      const shockRingMesh = new THREE.Mesh(shockRingGeo, shockRingMat);
+      shockRingMesh.position.y = 0.12;
+      shockRingMesh.visible = false;
+      scene.add(shockRingMesh);
+      let shockRingTimer = 0;
+
+      // Collectible Power-Ups Pool (max 2 on map)
+      const pickups = [];
+      for (let i = 0; i < 2; i++) {
+        const g = new THREE.Group();
+        const boxMat = new THREE.MeshStandardMaterial({ color: 0x4a8cff, emissive: 0x1a3a7a, roughness: 0.25 });
+        const box = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), boxMat);
+        box.position.y = 1.15;
+        const ringMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75, side: THREE.DoubleSide });
+        const ring = new THREE.Mesh(new THREE.RingGeometry(0.75, 0.95, 20), ringMat);
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.y = 0.08;
+        g.add(box, ring);
+        g.visible = false;
+        scene.add(g);
+        pickups.push({ mesh: g, box, boxMat, ringMat, active: false, x: 0, z: 0, type: null });
+      }
+
+      // =========================================================================
+      // 10. GAME STATE, ENTITY POOLS & COLLISION HELPERS
+      // =========================================================================
+      const obstacles = [];
+      const OBSTACLE_WEIGHTS = ['wall', 'wall', 'bench', 'bench', 'bin', 'bin', 'car', 'car', 'tree', 'tree', 'lamp'];
+      for (let i = 0; i < CONFIG.obstacleCount; i++) {
+        const type = OBSTACLE_WEIGHTS[i % OBSTACLE_WEIGHTS.length];
+        const obs = createObstacleMesh(type);
+        obs.x = 0;
+        obs.z = 0;
+        obs.rotY = 0;
+        obs.active = false;
+        obs.mesh.visible = false;
+        scene.add(obs.mesh);
+        obstacles.push(obs);
+      }
+
+      const thiefModel = createThiefModel();
+      scene.add(thiefModel.root);
+
+      const cops = [];
+      for (let i = 0; i < CONFIG.maxCopsCap; i++) {
+        const model = createCopModel();
+        model.root.visible = false;
+        scene.add(model.root);
+        cops.push({
+          model,
+          active: false,
+          state: 'chase', // 'chase' | 'stunned' | 'knocked'
+          x: 0,
+          z: 0,
+          heading: 0,
+          speedMul: 1,
+          flankAngle: ((i % 5) - 2) * 0.14,
+          stunTimer: 0,
+          knockTimer: 0,
+          vx: 0,
+          vy: 0,
+          vz: 0,
+          spinX: 0,
+          spinZ: 0,
+          runPhase: Math.random() * Math.PI * 2,
+          sirenOffset: Math.random() * Math.PI * 2
+        });
+      }
+
+      const state = {
+        mode: 'start', // 'start' | 'playing' | 'gameover'
+        elapsed: 0,
+        koCount: 0,
+        playerX: 0,
+        playerZ: 0,
+        heading: Math.PI,
+        tilt: 0,
+        runPhase: 0,
+        dashTimer: 0,
+        dashCooldown: 0,
+        shieldTimer: 0,
+        storedPower: null,
+        dualLockTimer: 0,
+        spawnTimer: 0,
+        pickupSpawnTimer: 6,
+        hintTimer: 0,
+        dustTimer: 0,
+        cameraShake: 0,
+        camTargetX: 0,
+        camTargetZ: 0
+      };
+
+      // Collision check: circle (cx, cz, cr) vs obstacle (circle or oriented box)
+      function hitsObstacle(cx, cz, cr, obs) {
+        if (!obs.active) return false;
+        const dx = cx - obs.x;
+        const dz = cz - obs.z;
+        // Fast bounding reject
+        if (dx * dx + dz * dz > 16) return false;
+
+        if (obs.collider.kind === 'circle') {
+          const rSum = cr + obs.collider.r;
+          return dx * dx + dz * dz < rSum * rSum;
+        }
+        // Transform circle center into obstacle's local XZ space
+        const c = Math.cos(-obs.rotY);
+        const s = Math.sin(-obs.rotY);
+        const lx = dx * c + dz * s;
+        const lz = -dx * s + dz * c;
+        const closestX = Math.max(-obs.collider.hw, Math.min(obs.collider.hw, lx));
+        const closestZ = Math.max(-obs.collider.hd, Math.min(obs.collider.hd, lz));
+        const ox = lx - closestX;
+        const oz = lz - closestZ;
+        return ox * ox + oz * oz < cr * cr;
+      }
+
+      function hitsAnyObstacle(cx, cz, cr) {
+        for (let i = 0; i < obstacles.length; i++) {
+          if (hitsObstacle(cx, cz, cr, obstacles[i])) return obstacles[i];
+        }
+        return null;
+      }
+
+      function placeObstacleFar(obs, minDist, maxDist, forwardBias = true) {
+        for (let attempt = 0; attempt < 18; attempt++) {
+          const dist = minDist + Math.random() * (maxDist - minDist);
+          const ang = forwardBias
+            ? state.heading + (Math.random() - 0.5) * Math.PI * 1.45
+            : Math.random() * Math.PI * 2;
+          const nx = state.playerX + Math.sin(ang) * dist;
+          const nz = state.playerZ + Math.cos(ang) * dist;
+
+          // Keep safe zone clear at start
+          if (state.elapsed < 1 && nx * nx + nz * nz < CONFIG.safeStartRadius * CONFIG.safeStartRadius) {
+            continue;
+          }
+
+          // Ensure spacing from other obstacles so paths stay navigable
+          let tooClose = false;
+          for (let j = 0; j < obstacles.length; j++) {
+            const o = obstacles[j];
+            if (!o.active || o === obs) continue;
+            const ddx = nx - o.x;
+            const ddz = nz - o.z;
+            if (ddx * ddx + ddz * ddz < 36) { // min 6 units apart
+              tooClose = true;
+              break;
+            }
+          }
+          if (!tooClose) {
+            obs.x = nx;
+            obs.z = nz;
+            obs.rotY = (obs.type === 'car' || obs.type === 'wall' || obs.type === 'bench')
+              ? Math.floor(Math.random() * 8) * (Math.PI / 4)
+              : Math.random() * Math.PI * 2;
+            obs.active = true;
+            obs.mesh.visible = true;
+            obs.mesh.position.set(nx, 0, nz);
+            obs.mesh.rotation.y = obs.rotY;
+            return;
+          }
+        }
+      }
+
+      function spawnCop(initial = false) {
+        const slot = cops.find((c) => !c.active);
+        if (!slot) return;
+
+        const dist = initial ? (20 + Math.random() * 10) : (36 + Math.random() * 12);
+        const angle = initial
+          ? state.heading + Math.PI + (Math.random() - 0.5) * 1.5
+          : Math.random() * Math.PI * 2;
+
+        const sx = state.playerX + Math.sin(angle) * dist;
+        const sz = state.playerZ + Math.cos(angle) * dist;
+
+        // Avoid spawning inside an obstacle
+        if (hitsAnyObstacle(sx, sz, 1.2)) return;
+
+        slot.active = true;
+        slot.state = 'chase';
+        slot.x = sx;
+        slot.z = sz;
+        slot.heading = Math.atan2(state.playerX - sx, state.playerZ - sz);
+        slot.speedMul = 0.94 + Math.random() * 0.12;
+        slot.stunTimer = 0;
+        slot.knockTimer = 0;
+        slot.vx = 0;
+        slot.vy = 0;
+        slot.vz = 0;
+
+        slot.model.root.visible = true;
+        slot.model.root.position.set(sx, 0, sz);
+        slot.model.root.scale.setScalar(1);
+        slot.model.bodyPivot.rotation.set(0, 0, 0);
+        slot.model.bodyPivot.position.y = 0;
+        if (!initial) sfx.playSirenChirp();
+      }
+
+      function knockOutCop(cop, pushX, pushZ) {
+        if (cop.state === 'knocked') return;
+        cop.state = 'knocked';
+        cop.knockTimer = 1.45;
+        const mag = Math.hypot(pushX, pushZ) || 1;
+        cop.vx = (pushX / mag) * (7 + Math.random() * 3);
+        cop.vz = (pushZ / mag) * (7 + Math.random() * 3);
+        cop.vy = 6.2 + Math.random() * 2.2;
+        cop.spinX = (Math.random() > 0.5 ? 1 : -1) * (8 + Math.random() * 5);
+        cop.spinZ = (Math.random() - 0.5) * 8;
+        cop.model.sirenRed.material = MATS.sirenRedOff;
+        cop.model.sirenBlue.material = MATS.sirenBlueOff;
+
+        state.koCount++;
+        koText.textContent = String(state.koCount);
+        state.cameraShake = Math.max(state.cameraShake, 0.26);
+        spawnParticles(cop.x, 1.0, cop.z, 10, 0xeeeeee, 6.5, 1.1, 0.5);
+        sfx.playKO();
+      }
+
+      function spawnPickup() {
+        const slot = pickups.find((p) => !p.active);
+        if (!slot) return;
+        const dist = 24 + Math.random() * 14;
+        const ang = state.heading + (Math.random() - 0.5) * 1.1;
+        const px = state.playerX + Math.sin(ang) * dist;
+        const pz = state.playerZ + Math.cos(ang) * dist;
+        if (hitsAnyObstacle(px, pz, 1.5)) return;
+
+        const key = POWER_KEYS[Math.floor(Math.random() * POWER_KEYS.length)];
+        const info = POWER_TYPES[key];
+        slot.active = true;
+        slot.type = info;
+        slot.x = px;
+        slot.z = pz;
+        slot.boxMat.color.setHex(info.color);
+        slot.boxMat.emissive.setHex(info.color);
+        slot.boxMat.emissiveIntensity = 0.45;
+        slot.ringMat.color.setHex(info.color);
+        slot.mesh.position.set(px, 0, pz);
+        slot.mesh.visible = true;
+      }
+
+      // =========================================================================
+      // 11. INPUT HANDLING (Touch Split-Screen + Multi-Touch + PC Fallback)
+      // =========================================================================
+      const input = {
+        touchLeft: false,
+        touchRight: false,
+        mouseSideLeft: false,
+        mouseSideRight: false,
+        mouseRightBtn: false,
+        keyLeft: false,
+        keyRight: false,
+        keyDash: false,
+        wasDual: false
+      };
+
+      function updateTouches(e) {
+        if (!e.target.closest || !e.target.closest('button')) {
+          e.preventDefault();
+        }
+        const mid = window.innerWidth * 0.5;
+        let left = false;
+        let right = false;
+        for (let i = 0; i < e.touches.length; i++) {
+          const t = e.touches[i];
+          if (t.target && t.target.closest && t.target.closest('button')) continue;
+          if (t.clientX < mid) left = true;
+          else right = true;
+        }
+        input.touchLeft = left;
+        input.touchRight = right;
+      }
+
+      window.addEventListener('touchstart', (e) => {
+        sfx.unlock();
+        updateTouches(e);
+      }, { passive: false });
+      window.addEventListener('touchmove', updateTouches, { passive: false });
+      window.addEventListener('touchend', updateTouches, { passive: false });
+      window.addEventListener('touchcancel', updateTouches, { passive: false });
+
+      // Mouse fallback for desktop preview (Left/Right screen click OR Left/Right mouse button)
+      window.addEventListener('mousedown', (e) => {
+        if (e.target.closest && e.target.closest('button')) return;
+        sfx.unlock();
+        if (e.button === 0) {
+          if (e.clientX < window.innerWidth * 0.5) {
+            input.mouseSideLeft = true;
+            input.mouseSideRight = false;
+          } else {
+            input.mouseSideRight = true;
+            input.mouseSideLeft = false;
+          }
+        } else if (e.button === 2) {
+          input.mouseRightBtn = true;
+        }
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (input.mouseSideLeft || input.mouseSideRight) {
+          if (e.clientX < window.innerWidth * 0.5) {
+            input.mouseSideLeft = true;
+            input.mouseSideRight = false;
+          } else {
+            input.mouseSideRight = true;
+            input.mouseSideLeft = false;
+          }
+        }
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        if (e.button === 0) {
+          input.mouseSideLeft = false;
+          input.mouseSideRight = false;
+        } else if (e.button === 2) {
+          input.mouseRightBtn = false;
+        }
+      });
+
+      window.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+      });
+
+      window.addEventListener('blur', () => {
+        input.touchLeft = false;
+        input.touchRight = false;
+        input.mouseSideLeft = false;
+        input.mouseSideRight = false;
+        input.mouseRightBtn = false;
+        input.keyLeft = false;
+        input.keyRight = false;
+        input.keyDash = false;
+      });
+
+      // Keyboard fallback (A/D, ArrowLeft/ArrowRight, Space)
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.keyLeft = true;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') input.keyRight = true;
+        if (e.code === 'Space' || e.code === 'ShiftLeft') {
+          input.keyDash = true;
+          if (state.mode !== 'playing') {
+            startGame();
+          }
+        }
+        if (e.code === 'Enter' && state.mode !== 'playing') {
+          startGame();
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') input.keyLeft = false;
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') input.keyRight = false;
+        if (e.code === 'Space' || e.code === 'ShiftLeft') input.keyDash = false;
+      });
+
+      // =========================================================================
+      // 12. POWER-UP ACTIVATION & GAME LIFECYCLE
+      // =========================================================================
+      function triggerDualAction() {
+        if (state.storedPower) {
+          const p = state.storedPower;
+          state.storedPower = null;
+          state.dualLockTimer = 0.35; // avoid immediate dash right after power-up
+          showToast(p.toast, 1.5);
+          sfx.playPowerUse();
+
+          if (p.id === 'SHOCKWAVE') {
+            shockRingTimer = 0.45;
+            shockRingMesh.visible = true;
+            shockRingMesh.position.set(state.playerX, 0.14, state.playerZ);
+            shockRingMesh.scale.setScalar(1);
+            shockRingMat.opacity = 0.9;
+            state.cameraShake = 0.35;
+            cops.forEach((c) => {
+              if (!c.active || c.state === 'knocked') return;
+              const dx = c.x - state.playerX;
+              const dz = c.z - state.playerZ;
+              if (dx * dx + dz * dz < 14 * 14) {
+                knockOutCop(c, dx, dz);
+              }
+            });
+          } else if (p.id === 'SMOKE') {
+            spawnParticles(state.playerX, 0.9, state.playerZ, 26, 0x9ca3af, 7.5, 2.2, 1.1);
+            cops.forEach((c) => {
+              if (!c.active || c.state === 'knocked') return;
+              const dx = c.x - state.playerX;
+              const dz = c.z - state.playerZ;
+              if (dx * dx + dz * dz < 13.5 * 13.5) {
+                c.state = 'stunned';
+                c.stunTimer = 3.2;
+              }
+            });
+          } else if (p.id === 'TURBO') {
+            state.shieldTimer = 4.2;
+            thiefModel.shieldBubble.visible = true;
+          }
+          updatePowerHUD();
+          return;
+        }
+
+        if (state.dualLockTimer <= 0 && state.dashCooldown <= 0 && state.dashTimer <= 0) {
+          state.dashTimer = CONFIG.dashDuration;
+          state.dashCooldown = CONFIG.dashCooldown;
+          sfx.playDash();
+          spawnParticles(state.playerX, 0.4, state.playerZ, 8, 0xffcf33, 5.5, 0.9, 0.35);
+        }
+      }
+
+      function updatePowerHUD() {
+        powerIndicator.classList.remove('ready-power', 'shield-active');
+        if (state.shieldTimer > 0) {
+          powerIndicator.classList.add('shield-active');
+          powerLabel.textContent = `Turbo ${state.shieldTimer.toFixed(1)}s`;
+          dashBarWrap.style.display = 'none';
+        } else if (state.storedPower) {
+          powerIndicator.classList.add('ready-power');
+          powerLabel.textContent = `${state.storedPower.label} (TAHAN 2 SISI)`;
+          dashBarWrap.style.display = 'none';
+        } else {
+          dashBarWrap.style.display = 'block';
+          const readyRatio = state.dashCooldown <= 0 ? 1 : 1 - state.dashCooldown / CONFIG.dashCooldown;
+          dashBarFill.style.transform = `scaleX(${Math.max(0.03, readyRatio)})`;
+          powerLabel.textContent = state.dashTimer > 0
+            ? 'Sprint!'
+            : (readyRatio >= 0.99 ? 'Dash siap' : 'Dash mengisi');
+        }
+      }
+
+      function resetWorld() {
+        state.elapsed = 0;
+        state.koCount = 0;
+        state.playerX = 0;
+        state.playerZ = 0;
+        state.heading = Math.PI;
+        state.tilt = 0;
+        state.runPhase = 0;
+        state.dashTimer = 0;
+        state.dashCooldown = 0;
+        state.shieldTimer = 0;
+        state.storedPower = null;
+        state.dualLockTimer = 0;
+        state.spawnTimer = 1.6;
+        state.pickupSpawnTimer = 7.5;
+        state.hintTimer = 4.2;
+        state.cameraShake = 0;
+        state.camTargetX = 0;
+        state.camTargetZ = 0;
+
+        thiefModel.root.position.set(0, 0, 0);
+        thiefModel.root.rotation.set(0, state.heading, 0);
+        thiefModel.bodyPivot.rotation.set(0, 0, 0);
+        thiefModel.shieldBubble.visible = false;
+
+        cops.forEach((c) => {
+          c.active = false;
+          c.model.root.visible = false;
+        });
+
+        pickups.forEach((p) => {
+          p.active = false;
+          p.mesh.visible = false;
+        });
+
+        obstacles.forEach((obs) => {
+          obs.active = false;
+          placeObstacleFar(obs, CONFIG.safeStartRadius, CONFIG.obstacleSpawnMax, false);
+        });
+
+        timerText.textContent = '0.0';
+        koText.textContent = '0';
+        updatePowerHUD();
+      }
+
+      function startGame() {
+        sfx.unlock();
+        resetWorld();
+        state.mode = 'playing';
+        startOverlay.classList.add('hidden');
+        gameoverOverlay.classList.add('hidden');
+        liveHint.classList.add('visible');
+
+        // Spawn initial 2 pursuers
+        spawnCop(true);
+        spawnCop(true);
+      }
+
+      function endGame(reasonText, titleText = 'TERTANGKAP!') {
+        if (state.mode !== 'playing') return;
+        state.mode = 'gameover';
+        sfx.playGameOver();
+        state.cameraShake = 0.45;
+        fxLeft.classList.remove('active', 'dual');
+        fxRight.classList.remove('active', 'dual');
+        liveHint.classList.remove('visible');
+
+        spawnParticles(state.playerX, 0.9, state.playerZ, 18, 0xff4757, 7, 1.2, 0.65);
+
+        const isNewBest = state.elapsed > bestScore;
+        if (isNewBest) {
+          bestScore = state.elapsed;
+          localStorage.setItem(STORAGE_KEY_BEST, bestScore.toFixed(2));
+          bestText.textContent = bestScore.toFixed(1) + 's';
+        }
+
+        gameoverBadge.textContent = titleText;
+        gameoverTitle.textContent = 'GAME OVER';
+        gameoverReason.textContent = reasonText;
+        finalTime.textContent = state.elapsed.toFixed(1) + 's';
+        finalBest.textContent = bestScore.toFixed(1) + 's';
+        finalKo.textContent = String(state.koCount);
+        newRecordPill.classList.toggle('show', isNewBest);
+
+        setTimeout(() => {
+          if (state.mode === 'gameover') {
+            gameoverOverlay.classList.remove('hidden');
+          }
+        }, 380);
+      }
+
+      // Hook UI buttons cleanly for both touch & mouse
+      function bindButton(btn, fn) {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          sfx.unlock();
+          fn();
+        });
+      }
+      bindButton(btnStart, startGame);
+      bindButton(btnRestart, startGame);
+      bindButton(btnSound, () => {
+        const muted = sfx.toggleMute();
+        btnSound.textContent = muted ? 'Senyap' : 'Suara';
+      });
+
+      // =========================================================================
+      // FULL-SCREEN MODE (Fullscreen API + CSS fallback for iPhone Safari)
+      // =========================================================================
+      const rootEl = document.documentElement;
+      let pseudoFullscreen = false;
+
+      function getFullscreenElement() {
+        return document.fullscreenElement || document.webkitFullscreenElement || null;
+      }
+      function isFullscreen() {
+        return !!getFullscreenElement() || pseudoFullscreen;
+      }
+      function syncFullscreenUI() {
+        const on = isFullscreen();
+        document.body.classList.toggle('is-fullscreen', on);
+        btnFullscreen.hidden = on;
+        btnExitFullscreen.hidden = !on;
+      }
+      function releaseStuckInput() {
+        input.touchLeft = false;
+        input.touchRight = false;
+        input.mouseSideLeft = false;
+        input.mouseSideRight = false;
+        input.mouseRightBtn = false;
+      }
+
+      // Resize several times: browsers report the final viewport size a bit late
+      // after entering/exiting full-screen or rotating the phone.
+      let resizeTimers = [];
+      function scheduleLayoutUpdate() {
+        updateCameraLayout();
+        requestAnimationFrame(updateCameraLayout);
+        resizeTimers.forEach(clearTimeout);
+        resizeTimers = [120, 350, 800].map((ms) => setTimeout(updateCameraLayout, ms));
+      }
+
+      async function enterFullscreen() {
+        const req = rootEl.requestFullscreen || rootEl.webkitRequestFullscreen;
+        if (req) {
+          try {
+            const result = req.call(rootEl, { navigationUI: 'hide' });
+            if (result && typeof result.then === 'function') await result;
+          } catch (err) {
+            pseudoFullscreen = true; // API blocked -> fall back to CSS full-screen
+          }
+        } else {
+          pseudoFullscreen = true; // e.g. iPhone Safari: no Fullscreen API for pages
+        }
+        if (pseudoFullscreen) window.scrollTo(0, 1);
+        releaseStuckInput();
+        syncFullscreenUI();
+        scheduleLayoutUpdate();
+      }
+
+      function exitFullscreen() {
+        pseudoFullscreen = false;
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (getFullscreenElement() && exit) {
+          try {
+            const result = exit.call(document);
+            if (result && typeof result.catch === 'function') result.catch(() => {});
+          } catch (err) { /* ignore */ }
+        }
+        releaseStuckInput();
+        syncFullscreenUI();
+        scheduleLayoutUpdate();
+      }
+
+      bindButton(btnFullscreen, enterFullscreen);
+      bindButton(btnExitFullscreen, exitFullscreen);
+
+      function onFullscreenChange() {
+        // Leaving via system gesture / back button also lands here
+        if (!getFullscreenElement()) pseudoFullscreen = false;
+        releaseStuckInput();
+        syncFullscreenUI();
+        scheduleLayoutUpdate();
+      }
+      document.addEventListener('fullscreenchange', onFullscreenChange);
+      document.addEventListener('webkitfullscreenchange', onFullscreenChange);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Escape' && pseudoFullscreen) exitFullscreen();
+      });
+
+      // Keep renderer in sync on resize, rotation, full-screen and mobile browser bar changes
+      window.addEventListener('resize', scheduleLayoutUpdate);
+      window.addEventListener('orientationchange', scheduleLayoutUpdate);
+      if (window.screen && screen.orientation && screen.orientation.addEventListener) {
+        screen.orientation.addEventListener('change', scheduleLayoutUpdate);
+      }
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', updateCameraLayout);
+      }
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(() => updateCameraLayout()).observe(rootEl);
+      }
+      syncFullscreenUI();
+
+      // Initialize start scene with obstacles visible in background
+      resetWorld();
+
+      // =========================================================================
+      // 13. MAIN SIMULATION & RENDER LOOP (60 FPS Delta-Time Driven)
+      // =========================================================================
+      let lastTime = performance.now();
+
+      function animate(now) {
+        requestAnimationFrame(animate);
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        // Toast fadeout
+        if (toastTimer > 0) {
+          toastTimer -= dt;
+          if (toastTimer <= 0) toastBanner.classList.remove('show');
+        }
+
+        // Shockwave visual update
+        if (shockRingTimer > 0) {
+          shockRingTimer -= dt;
+          const t = 1 - shockRingTimer / 0.45;
+          shockRingMesh.scale.setScalar(1 + t * 14);
+          shockRingMat.opacity = Math.max(0, 0.9 * (1 - t));
+          if (shockRingTimer <= 0) shockRingMesh.visible = false;
+        }
+
+        // Particles update
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          if (!p.active) continue;
+          p.life -= dt;
+          if (p.life <= 0) {
+            p.active = false;
+            p.mesh.visible = false;
+            continue;
+          }
+          p.vy -= 18 * dt;
+          p.mesh.position.x += p.vx * dt;
+          p.mesh.position.y = Math.max(0.12, p.mesh.position.y + p.vy * dt);
+          p.mesh.position.z += p.vz * dt;
+          p.mesh.rotation.x += 6 * dt;
+          p.mesh.rotation.y += 5 * dt;
+          const ratio = p.life / p.maxLife;
+          p.mat.opacity = ratio * 0.85;
+          p.mesh.scale.setScalar(p.scale0 * (0.35 + ratio * 0.65));
+        }
+
+        if (state.mode === 'start') {
+          // Orbit camera gently around the thief in the plaza on start screen
+          const orbitAng = now * 0.00035;
+          camera.position.set(
+            Math.sin(orbitAng) * 18,
+            15,
+            Math.cos(orbitAng) * 18
+          );
+          camera.lookAt(0, 1.1, 0);
+          renderer.render(scene, camera);
+          return;
+        }
+
+        if (state.mode === 'playing') {
+          state.elapsed += dt;
+          timerText.textContent = state.elapsed.toFixed(1);
+
+          if (state.hintTimer > 0) {
+            state.hintTimer -= dt;
+            if (state.hintTimer <= 0) liveHint.classList.remove('visible');
+          }
+
+          // Timers
+          if (state.dashTimer > 0) state.dashTimer = Math.max(0, state.dashTimer - dt);
+          if (state.dashCooldown > 0) state.dashCooldown = Math.max(0, state.dashCooldown - dt);
+          if (state.dualLockTimer > 0) state.dualLockTimer = Math.max(0, state.dualLockTimer - dt);
+          if (state.shieldTimer > 0) {
+            state.shieldTimer = Math.max(0, state.shieldTimer - dt);
+            thiefModel.shieldBubble.rotation.y += 3.5 * dt;
+            if (state.shieldTimer <= 0) thiefModel.shieldBubble.visible = false;
+          }
+
+          // Evaluate combined inputs
+          const holdLeft = input.touchLeft || input.mouseSideLeft || input.keyLeft;
+          const holdRight = input.touchRight || input.mouseSideRight || input.mouseRightBtn || input.keyRight;
+          const holdDual = (holdLeft && holdRight) || input.keyDash;
+
+          // Edge feedback
+          fxLeft.classList.toggle('active', holdLeft && !holdDual);
+          fxRight.classList.toggle('active', holdRight && !holdDual);
+          fxLeft.classList.toggle('dual', holdDual);
+          fxRight.classList.toggle('dual', holdDual);
+
+          if (holdDual && !input.wasDual) {
+            triggerDualAction();
+          }
+          input.wasDual = holdDual;
+
+          // Thief Turning
+          let targetTilt = 0;
+          if (!holdDual) {
+            if (holdLeft) {
+              state.heading += CONFIG.thiefTurnRate * dt;
+              targetTilt = 0.28;
+            } else if (holdRight) {
+              state.heading -= CONFIG.thiefTurnRate * dt;
+              targetTilt = -0.28;
+            }
+          }
+          state.tilt += (targetTilt - state.tilt) * Math.min(1, 14 * dt);
+
+          // Thief Speed & Forward Auto-Run
+          let speed = CONFIG.thiefBaseSpeed;
+          if (state.shieldTimer > 0) speed = Math.max(speed, CONFIG.thiefTurboSpeed);
+          if (state.dashTimer > 0) speed = Math.max(speed, CONFIG.thiefDashSpeed);
+
+          const fx = Math.sin(state.heading);
+          const fz = Math.cos(state.heading);
+          state.playerX += fx * speed * dt;
+          state.playerZ += fz * speed * dt;
+
+          // Thief Running Animation
+          state.runPhase += speed * 1.45 * dt;
+          const swing = Math.sin(state.runPhase) * 0.72;
+          thiefModel.legL.rotation.x = swing;
+          thiefModel.legR.rotation.x = -swing;
+          thiefModel.armL.rotation.x = -swing * 0.85;
+          thiefModel.armR.rotation.x = swing * 0.85;
+          thiefModel.sackGroup.position.y = 1.02 + Math.abs(Math.sin(state.runPhase)) * 0.06;
+          thiefModel.root.position.set(state.playerX, Math.abs(Math.sin(state.runPhase)) * 0.08, state.playerZ);
+          thiefModel.root.rotation.y = state.heading;
+          thiefModel.bodyPivot.rotation.z = state.tilt;
+
+          // Footstep / Dash Dust Particles
+          state.dustTimer -= dt;
+          if (state.dustTimer <= 0) {
+            state.dustTimer = state.dashTimer > 0 ? 0.04 : 0.14;
+            spawnParticles(
+              state.playerX - fx * 0.4,
+              0.15,
+              state.playerZ - fz * 0.4,
+              1,
+              state.dashTimer > 0 ? 0xffcf33 : 0xd6d1c4,
+              1.6,
+              state.dashTimer > 0 ? 0.85 : 0.55,
+              0.28
+            );
+          }
+
+          // Check Thief vs Obstacles
+          const hitObs = hitsAnyObstacle(state.playerX, state.playerZ, CONFIG.thiefRadius);
+          if (hitObs) {
+            if (state.shieldTimer > 0) {
+              // Turbo Shield smashes obstacle away & respawns it far ahead
+              spawnParticles(hitObs.x, 1.0, hitObs.z, 12, 0xffcf33, 7, 1.3, 0.5);
+              hitObs.active = false;
+              placeObstacleFar(hitObs, CONFIG.obstacleSpawnMin, CONFIG.obstacleSpawnMax, true);
+              sfx.playKO();
+            } else {
+              endGame('Kamu menabrak rintangan di alun-alun!', 'BRAKK!');
+            }
+          }
+
+          // Recycle Far Obstacles Ahead for Infinite World
+          const recycleR2 = CONFIG.obstacleRecycleDist * CONFIG.obstacleRecycleDist;
+          for (let i = 0; i < obstacles.length; i++) {
+            const obs = obstacles[i];
+            const dx = obs.x - state.playerX;
+            const dz = obs.z - state.playerZ;
+            if (!obs.active || dx * dx + dz * dz > recycleR2) {
+              placeObstacleFar(obs, CONFIG.obstacleSpawnMin, CONFIG.obstacleSpawnMax, true);
+            }
+          }
+
+          // Power-Up Pickups Update
+          state.pickupSpawnTimer -= dt;
+          if (state.pickupSpawnTimer <= 0) {
+            state.pickupSpawnTimer = 11 + Math.random() * 6;
+            spawnPickup();
+          }
+          for (let i = 0; i < pickups.length; i++) {
+            const p = pickups[i];
+            if (!p.active) continue;
+            p.box.rotation.y += 2.6 * dt;
+            p.box.position.y = 1.15 + Math.sin(now * 0.005 + i) * 0.18;
+            const dx = p.x - state.playerX;
+            const dz = p.z - state.playerZ;
+            const d2 = dx * dx + dz * dz;
+            if (d2 < 1.35 * 1.35) {
+              state.storedPower = p.type;
+              p.active = false;
+              p.mesh.visible = false;
+              sfx.playPickup();
+              showToast(`DAPAT: ${p.type.label}`, 1.4);
+              spawnParticles(p.x, 1.0, p.z, 12, p.type.color, 6, 1.0, 0.45);
+            } else if (d2 > 75 * 75) {
+              p.active = false;
+              p.mesh.visible = false;
+            }
+          }
+
+          // Difficulty Escalation & Police Spawning
+          const escalation = Math.min(1, state.elapsed / 75);
+          const targetCops = Math.min(CONFIG.maxCopsCap, 2 + Math.floor(state.elapsed / 6.5));
+          const activeCount = cops.reduce((acc, c) => acc + (c.active ? 1 : 0), 0);
+
+          state.spawnTimer -= dt;
+          if (activeCount < targetCops && state.spawnTimer <= 0) {
+            spawnCop(false);
+            state.spawnTimer = Math.max(0.85, 2.8 - escalation * 1.9);
+          }
+
+          const copSpeed = CONFIG.copBaseSpeed + (CONFIG.copMaxSpeed - CONFIG.copBaseSpeed) * escalation;
+          const copTurn = CONFIG.copBaseTurnRate + (CONFIG.copMaxTurnRate - CONFIG.copBaseTurnRate) * escalation;
+
+          // Update Police
+          for (let i = 0; i < cops.length; i++) {
+            const c = cops[i];
+            if (!c.active) continue;
+
+            if (c.state === 'knocked') {
+              c.knockTimer -= dt;
+              c.vy -= 22 * dt;
+              c.x += c.vx * dt;
+              c.z += c.vz * dt;
+              c.model.root.position.x = c.x;
+              c.model.root.position.y = Math.max(0, c.model.root.position.y + c.vy * dt);
+              c.model.root.position.z = c.z;
+              c.model.bodyPivot.rotation.x += c.spinX * dt;
+              c.model.bodyPivot.rotation.z += c.spinZ * dt;
+              if (c.knockTimer < 0.35) {
+                c.model.root.scale.setScalar(Math.max(0.01, c.knockTimer / 0.35));
+              }
+              if (c.knockTimer <= 0) {
+                c.active = false;
+                c.model.root.visible = false;
+              }
+              continue;
+            }
+
+            if (c.state === 'stunned') {
+              c.stunTimer -= dt;
+              c.model.root.rotation.y += 9 * dt;
+              if (c.stunTimer <= 0) c.state = 'chase';
+              continue;
+            }
+
+            // Flash Red/Blue Sirens
+            const flash = Math.sin(now * 0.018 + c.sirenOffset) > 0;
+            c.model.sirenRed.material = flash ? MATS.sirenRedOn : MATS.sirenRedOff;
+            c.model.sirenBlue.material = flash ? MATS.sirenBlueOff : MATS.sirenBlueOn;
+
+            // Chase steering with slower turning radius (easily juked!)
+            const toPX = state.playerX - c.x;
+            const toPZ = state.playerZ - c.z;
+            const distSq = toPX * toPX + toPZ * toPZ;
+
+            // Recycle stray distant cops so action stays intense around the player
+            if (distSq > 64 * 64) {
+              c.active = false;
+              c.model.root.visible = false;
+              continue;
+            }
+
+            let desiredAngle = Math.atan2(toPX, toPZ);
+            if (distSq > 36) desiredAngle += c.flankAngle;
+
+            let diff = desiredAngle - c.heading;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            const maxStep = copTurn * dt;
+            c.heading += Math.max(-maxStep, Math.min(maxStep, diff));
+
+            const spd = copSpeed * c.speedMul;
+            const cvx = Math.sin(c.heading) * spd;
+            const cvz = Math.cos(c.heading) * spd;
+            c.x += cvx * dt;
+            c.z += cvz * dt;
+
+            // Animate Cop Running
+            c.runPhase += spd * 1.45 * dt;
+            const cSwing = Math.sin(c.runPhase) * 0.7;
+            c.model.legL.rotation.x = cSwing;
+            c.model.legR.rotation.x = -cSwing;
+            c.model.armL.rotation.x = -cSwing * 0.8;
+            c.model.armR.rotation.x = cSwing * 0.8;
+            c.model.root.position.set(c.x, Math.abs(Math.sin(c.runPhase)) * 0.07, c.z);
+            c.model.root.rotation.y = c.heading;
+
+            // Cop vs Obstacle -> Tumble & KO!
+            const copObs = hitsAnyObstacle(c.x, c.z, CONFIG.copRadius);
+            if (copObs) {
+              knockOutCop(c, c.x - copObs.x, c.z - copObs.z);
+              continue;
+            }
+
+            // Cop vs Thief
+            const catchDist = CONFIG.thiefRadius + CONFIG.copRadius - 0.08;
+            if (distSq < catchDist * catchDist) {
+              if (state.shieldTimer > 0) {
+                knockOutCop(c, c.x - state.playerX, c.z - state.playerZ);
+                continue;
+              } else {
+                endGame('Kamu tertangkap oleh polisi!', 'TERTANGKAP!');
+                break;
+              }
+            }
+          }
+
+          // Police vs Police Collisions (Pile-ups & Knockdowns!)
+          const minCopDist = CONFIG.copRadius * 1.95;
+          const minCopDistSq = minCopDist * minCopDist;
+          for (let i = 0; i < cops.length; i++) {
+            const a = cops[i];
+            if (!a.active || a.state !== 'chase') continue;
+            for (let j = i + 1; j < cops.length; j++) {
+              const b = cops[j];
+              if (!b.active || b.state !== 'chase') continue;
+              const dx = b.x - a.x;
+              const dz = b.z - a.z;
+              const d2 = dx * dx + dz * dz;
+              if (d2 < minCopDistSq && d2 > 0.0001) {
+                // Check relative heading dot product: if crossing/head-on, crash!
+                const dot = Math.sin(a.heading) * Math.sin(b.heading) + Math.cos(a.heading) * Math.cos(b.heading);
+                if (dot < 0.65) {
+                  knockOutCop(a, -dx, -dz);
+                  knockOutCop(b, dx, dz);
+                } else {
+                  // Gentle side separation when running parallel
+                  const d = Math.sqrt(d2);
+                  const push = (minCopDist - d) * 0.52;
+                  const nx = dx / d;
+                  const nz = dz / d;
+                  a.x -= nx * push;
+                  a.z -= nz * push;
+                  b.x += nx * push;
+                  b.z += nz * push;
+                }
+              }
+            }
+          }
+
+          updatePowerHUD();
+        }
+
+        // =====================================================================
+        // CAMERA, GROUND SNAP & SHADOW TRACKING
+        // =====================================================================
+        // Snap ground plane to tile world size so texture stays pinned without swimming
+        const snapX = Math.round(state.playerX / CONFIG.worldTileSize) * CONFIG.worldTileSize;
+        const snapZ = Math.round(state.playerZ / CONFIG.worldTileSize) * CONFIG.worldTileSize;
+        groundMesh.position.set(snapX, 0, snapZ);
+        updateWorldDecor(snapX, snapZ);
+        if (skyline) skyline.position.set(state.playerX, 0, state.playerZ);
+
+        // Snap directional light to texel-friendly step to eliminate shadow shimmer
+        const lightSnapX = Math.round(state.playerX / 2) * 2;
+        const lightSnapZ = Math.round(state.playerZ / 2) * 2;
+        sunLight.position.set(lightSnapX + 22, 34, lightSnapZ + 18);
+        sunLight.target.position.set(lightSnapX, 0, lightSnapZ);
+
+        // Smooth Isometric Camera with subtle forward look-ahead
+        const fx = Math.sin(state.heading);
+        const fz = Math.cos(state.heading);
+        const targetX = state.playerX + fx * 3.8;
+        const targetZ = state.playerZ + fz * 3.8;
+        const camLerp = 1 - Math.exp(-6.2 * dt);
+        state.camTargetX += (targetX - state.camTargetX) * camLerp;
+        state.camTargetZ += (targetZ - state.camTargetZ) * camLerp;
+
+        let shakeX = 0;
+        let shakeY = 0;
+        if (state.cameraShake > 0) {
+          shakeX = (Math.random() - 0.5) * state.cameraShake;
+          shakeY = (Math.random() - 0.5) * state.cameraShake;
+          state.cameraShake = Math.max(0, state.cameraShake - 1.4 * dt);
+        }
+
+        const isPortrait = camera.aspect < 1;
+        const camDistScale = isPortrait ? 1.18 : 1.0;
+        camera.position.set(
+          state.camTargetX + 8.5 * camDistScale + shakeX,
+          23.5 * camDistScale + shakeY,
+          state.camTargetZ + 16.5 * camDistScale
+        );
+        camera.lookAt(state.camTargetX, 0.8, state.camTargetZ);
+
+        renderer.render(scene, camera);
+      }
+
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
