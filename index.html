@@ -187,6 +187,15 @@
     .coin-pill { width: fit-content; margin: 0 0 12px; padding: 2px 12px; border: 3px solid var(--ink); border-radius: 6px; background: var(--kapur); color: var(--ink); font-family: var(--font-display); font-weight: 400; font-size: 18px; }
     .primary-btn.alt { background: var(--kapur); margin-top: 10px; min-height: 48px; font-size: 20px; }
     .wm { flex: none; font-size: 12px; font-weight: 900; letter-spacing: .04em; color: var(--kapur); background: rgba(16,26,58,.72); border: 2px solid rgba(244,245,240,.55); border-radius: 999px; padding: 3px 12px; text-shadow: 1px 1px 0 var(--ink); pointer-events: none; }
+
+    .btns { display: flex; flex-direction: column; gap: 4px; flex: none; }
+    .buy.view { background: var(--kapur); color: var(--ink); min-height: 30px; }
+    #start-overlay.previewing { background: transparent; justify-content: flex-end; }
+    .prev-bar { display: flex; gap: 10px; align-items: center; width: min(480px, 100%); padding: 10px 12px; }
+    .prev-bar .meta b { font-size: 20px; }
+    .vol { display: block; margin-bottom: 12px; }
+    .vol span { display: flex; justify-content: space-between; font-weight: 900; margin-bottom: 4px; }
+    .vol input { width: 100%; height: 30px; accent-color: var(--marka); touch-action: pan-x; }
   </style>
 </head>
 <body>
@@ -234,6 +243,7 @@
         <path d="M5 12h14" />
       </svg>
     </button>
+    <button id="btn-pause" class="icon-btn" type="button" hidden>Jeda</button>
     <button id="btn-sound" class="icon-btn" type="button" aria-label="Suara">Suara</button>
   </div>
 
@@ -278,6 +288,10 @@
       <div id="tab-places" class="tab-body" hidden></div>
       <button id="btn-start" class="primary-btn" type="button">Mulai kabur</button>
     </div>
+    <div id="prev-bar" class="card prev-bar" hidden>
+      <div class="meta"><b id="prev-name"></b><small id="prev-desc"></small></div>
+      <div class="btns"><button id="prev-buy" class="buy" type="button"></button><button id="prev-back" class="buy view" type="button">Kembali</button></div>
+    </div>
     <div class="wm">Made by Langzzz</div>
   </div>
 
@@ -308,6 +322,18 @@
 
       <button id="btn-restart" class="primary-btn" type="button">Main lagi</button>
       <button id="btn-menu" class="primary-btn alt" type="button">Menu</button>
+    </div>
+  </div>
+
+  <!-- Pause -->
+  <div id="pause-overlay" class="overlay hidden">
+    <div class="card">
+      <div class="badge-title">Jeda</div>
+      <h2 style="font-size:clamp(30px,8vw,40px)">Permainan dijeda</h2>
+      <label class="vol"><span>Musik <b id="mv-val">80%</b></span><input id="mv" type="range" min="0" max="100" step="5" value="80"></label>
+      <label class="vol"><span>Suara efek <b id="sv-val">100%</b></span><input id="sv" type="range" min="0" max="100" step="5" value="100"></label>
+      <button id="btn-resume" class="primary-btn" type="button">Lanjut main</button>
+      <button id="btn-pause-menu" class="primary-btn alt" type="button">Main Menu</button>
     </div>
   </div>
 
@@ -375,6 +401,7 @@
       class SoundFX {
         constructor() {
           this.ctx = null;
+          this.vol = 1;
           this.muted = localStorage.getItem(STORAGE_KEY_MUTE) === '1';
         }
 
@@ -398,13 +425,15 @@
 
         tone(freqStart, freqEnd, duration, type = 'triangle', gainVal = 0.14) {
           if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+          const gv = gainVal * this.vol;
+          if (gv < 0.0008) return;
           const now = this.ctx.currentTime;
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
           osc.type = type;
           osc.frequency.setValueAtTime(freqStart, now);
           osc.frequency.exponentialRampToValueAtTime(Math.max(30, freqEnd), now + duration);
-          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.setValueAtTime(gv, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
           osc.connect(gain);
           gain.connect(this.ctx.destination);
@@ -779,7 +808,7 @@
         monster: (c) => { sp(c.bp, 0.17, 0xffffff, 0, 1.66, 0.2, 1, 1, 0.6); sp(c.bp, 0.08, 0xd0202a, 0, 1.66, 0.34); [-1, 1].forEach((s) => cn(c.bp, 0.07, 0.3, 0xf0b0c0, s * 0.18, 1.95, 0, 0, -s * 0.3)); bx(c.bp, 0.3, 0.06, 0.04, 0xffffff, 0, 1.5, 0.26); }
       };
 
-      function buildHuman(d) {
+      function buildHuman(d, isHero) {
         const root = new THREE.Group();
         const sh = new THREE.Mesh(new THREE.CircleGeometry(0.68, 14), MATS.shadowDisc);
         sh.rotation.x = -Math.PI / 2; sh.position.y = 0.03; root.add(sh);
@@ -796,6 +825,15 @@
         const sg = new THREE.Group(); sg.position.set(0, 1.02, -0.44); bp.add(sg);
         const sb = new THREE.Mesh(new THREE.SphereGeometry(1.12, 14, 10), MATS.shieldAura);
         sb.position.y = 1.0; sb.visible = false; root.add(sb);
+        if (isHero) {
+          [-1, 1].forEach((sd) => {
+            bx(bp, 0.11, 0.1, 0.03, 0xffffff, sd * 0.09, 1.645, 0.248);
+            bx(bp, 0.11, 0.025, 0.03, d.hc === undefined ? 0x2a1a10 : d.hc, sd * 0.09, 1.74, 0.255, 0, -sd * 0.22);
+            sp(sd < 0 ? armL : armR, 0.1, d.skin, 0, -0.21, 0);
+            sp(sd < 0 ? legL : legR, 0.13, d.shoe || 0x2a2a30, 0, -0.22, 0.04, 1, 0.6, 1.4);
+          });
+          bx(bp, 0.1, 0.02, 0.03, 0x7a3030, 0, 1.51, 0.265);
+        }
         if (d.x && EX[d.x]) EX[d.x]({ bp, sg, legL, legR, armL, armR }, d);
         return { root, bodyPivot: bp, legL, legR, armL, armR, sackGroup: sg, shieldBubble: sb, sirenRed: new THREE.Mesh(), sirenBlue: new THREE.Mesh() };
       }
@@ -892,7 +930,7 @@
         }
         const n = this.ctx.createBufferSource(), f = this.ctx.createBiquadFilter(), gn = this.ctx.createGain(), t = this.ctx.currentTime;
         n.buffer = this._nb; f.type = 'highpass'; f.frequency.value = hp;
-        gn.gain.setValueAtTime(g, t); gn.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        gn.gain.setValueAtTime(Math.max(0.0009, g * this.vol), t); gn.gain.exponentialRampToValueAtTime(0.001, t + dur);
         n.connect(f); f.connect(gn); gn.connect(this.ctx.destination);
         n.start(t); n.stop(t + dur);
       };
@@ -905,16 +943,18 @@
         let st = 0;
         musTimer = setInterval(() => {
           if (document.hidden) return;
-          const s = st % 16, bar = (st >> 4) % 4, cr = m.prog[bar];
+          sfx.vol = mvol;
+          const s = st % 16, bar = (st >> 4) % 4, sec = (st >> 4) % 8, cr = m.prog[bar];
           st++;
           if (s === 0) q.forEach((n) => { const f = hz(cr + n, 1); sfx.tone(f, f, sd * 15, 'sine', 0.03); });
           if (s % 4 === 0 || (m.dr === 'four' && s % 4 === 2)) { const f = hz(cr, 0.5); sfx.tone(f, f, sd * 2.5, 'triangle', 0.12); }
           if (m.arp && s % 2 === 0) { const f = hz(cr + q[(s >> 1) % 3], 2); sfx.tone(f, f, sd * 1.5, 'triangle', 0.04); }
           const d = m.lead[s];
-          if (d >= 0) { const f = hz(m.sc[(d + [0, 0, 2, 1][bar]) % m.sc.length], 2); sfx.tone(f, f, sd * 1.9, m.w, m.w === 'sawtooth' ? 0.045 : 0.065); }
+          if (d >= 0) { const f = hz(m.sc[(d + [0, 0, 2, 1, 3, 4, 2, 1][sec]) % m.sc.length], sec > 3 ? 4 : 2); sfx.tone(f, f, sd * 1.9, m.w, m.w === 'sawtooth' ? 0.045 : 0.065); }
           if ((m.dr === 'rock' && (s === 0 || s === 8 || s === 10)) || (m.dr === 'four' && s % 4 === 0) || (m.dr === 'soft' && (s === 0 || s === 8))) sfx.tone(140, 42, 0.14, 'sine', 0.18);
           if (m.dr !== 'soft' && (s === 4 || s === 12)) sfx.noise(0.12, 0.08, 1500);
           if ((m.dr === 'rock' && s % 2 === 0) || (m.dr !== 'rock' && s % 4 === 2)) sfx.noise(0.04, 0.035, 7000);
+          sfx.vol = svol;
         }, sd * 1000);
       }
       // Nyalakan audio di semua jenis sentuhan/klik (beberapa HP baru mengizinkan saat jari diangkat)
@@ -1494,7 +1534,7 @@
       };
 
       function updateTouches(e) {
-        if (state.mode === 'playing' && (!e.target.closest || !e.target.closest('button'))) {
+        if (state.mode === 'playing' && !paused && (!e.target.closest || !e.target.closest('button'))) {
           e.preventDefault();
         }
         const mid = window.innerWidth * 0.5;
@@ -1601,6 +1641,7 @@
           state.dualLockTimer = 0.35; // avoid immediate dash right after power-up
           showToast(heroFx().n[FXI[p.id]] || p.toast, 1.5);
           sfx.playPowerUse();
+          setPose(p.id === 'SHOCKWAVE' ? 1 : p.id === 'SMOKE' ? 2 : 3);
 
           if (p.id === 'SHOCKWAVE') {
             shockRingTimer = 0.45;
@@ -1643,6 +1684,7 @@
           state.dashCooldown = CONFIG.dashCooldown;
           sfx.playDash();
           showToast(heroFx().n[0], 0.7);
+          setPose(0);
           spawnParticles(state.playerX, 0.4, state.playerZ, 12, heroFx().c1, 5.5, 0.9, 0.35);
         }
       }
@@ -1710,6 +1752,7 @@
         timerText.textContent = '0.0';
         koText.textContent = '0';
         resetCoins();
+        scene.fog.far = 98;
         updatePowerHUD();
       }
 
@@ -1720,6 +1763,8 @@
         startOverlay.classList.add('hidden');
         gameoverOverlay.classList.add('hidden');
         liveHint.classList.add('visible');
+        if (pv) exitPreview();
+        if (place.tip) showToast(place.tip, 2.6);
 
         // Spawn initial 2 pursuers
         spawnCop(true);
@@ -1925,13 +1970,13 @@
           scene.add(o.mesh);
         });
         rebuildEnemies();
-        startMusic(p.id);
+        if (musId !== p.id) { musId = p.id; startMusic(p.id); }
       }
 
       function applyHero(id) {
         hero = CHARS.find((c) => c.id === id) || CHARS[0];
         scene.remove(thiefModel.root);
-        thiefModel = hero.d ? buildHuman(hero.d) : createThiefModel();
+        thiefModel = hero.d ? buildHuman(hero.d, true) : createThiefModel();
         styleShield(thiefModel);
         scene.add(thiefModel.root);
       }
@@ -1943,7 +1988,7 @@
         $('menu-coins').textContent = coins;
         const row = (k, it, av) => {
           const own = owned[it.id], on = sel[k] === it.id;
-          return `<div class="item${on ? ' sel' : ''}">${av}<div class="meta"><b>${it.name}</b><small>${it.desc}</small></div><button type="button" class="buy${own ? '' : ' price'}" data-k="${k}" data-id="${it.id}"${on ? ' disabled' : ''}>${on ? 'Dipakai' : own ? 'Pakai' : 'Beli ' + it.price}</button></div>`;
+          return `<div class="item${on ? ' sel' : ''}">${av}<div class="meta"><b>${it.name}</b><small>${it.desc}${it.tip ? '. ' + it.tip : ''}</small></div><div class="btns"><button type="button" class="buy view" data-act="v" data-k="${k}" data-id="${it.id}">Lihat</button><button type="button" class="buy${own ? '' : ' price'}" data-k="${k}" data-id="${it.id}"${on ? ' disabled' : ''}>${on ? 'Dipakai' : own ? 'Pakai' : 'Beli ' + it.price}</button></div></div>`;
         };
         $('tab-chars').innerHTML = CHARS.map((c) => row('c', c, avatar(c))).join('');
         $('tab-places').innerHTML = PLACES.map((p) => row('p', p, placeAv(p))).join('');
@@ -1956,6 +2001,7 @@
         if (!b || b.disabled) return;
         sfx.unlock();
         const k = b.dataset.k, it = (k === 'c' ? CHARS : PLACES).find((x) => x.id === b.dataset.id);
+        if (b.dataset.act === 'v') { enterPreview(k, it.id); return; }
         if (!owned[it.id]) {
           if (coins < it.price) { b.textContent = 'Koin kurang!'; b.classList.add('no'); setTimeout(renderMenu, 900); return; }
           coins -= it.price; owned[it.id] = 1; sfx.playPickup();
@@ -2021,6 +2067,122 @@
         });
       }
 
+      // ---- Ciri khas tempat ----
+      Object.assign(PLACES[1], { spd: 1.1, tip: 'Shinobi lebih cepat!' });
+      Object.assign(PLACES[2], { swarm: 3, tip: 'Saibamin datang berkelompok!' });
+      Object.assign(PLACES[3], { drift: 0.5, tip: 'Ombak menggoyang arah lari!' });
+      Object.assign(PLACES[4], { ghost: 1, spd: 0.92, tip: 'Hantu Holo menembus rintangan!' });
+      Object.assign(PLACES[5], { fog: 1, tip: 'Lampu kota berkedip, pandangan menyempit!' });
+      Object.assign(PLACES[6], { cb: 0.4, spd: 0.9, tip: 'Monster raksasa, jangkauannya luas!' });
+
+      // ---- Volume, pause ----
+      let mvol = LS.get('mg_mv', 0.8), svol = LS.get('mg_sv', 1), musId = '', paused = false, pv = null, lastPh = -1;
+      sfx.vol = svol;
+      const btnPause = $('btn-pause');
+      function syncVol() {
+        $('mv').value = Math.round(mvol * 100); $('sv').value = Math.round(svol * 100);
+        $('mv-val').textContent = Math.round(mvol * 100) + '%'; $('sv-val').textContent = Math.round(svol * 100) + '%';
+      }
+      $('mv').addEventListener('input', (e) => { mvol = e.target.value / 100; LS.set('mg_mv', mvol); syncVol(); });
+      $('sv').addEventListener('input', (e) => { svol = e.target.value / 100; sfx.vol = svol; LS.set('mg_sv', svol); syncVol(); });
+      $('sv').addEventListener('change', () => sfx.playCoin());
+      syncVol();
+      function setPaused(v) {
+        if (v && state.mode !== 'playing') return;
+        paused = v;
+        $('pause-overlay').classList.toggle('hidden', !v);
+        if (v) { releaseStuckInput(); fxLeft.classList.remove('active', 'dual'); fxRight.classList.remove('active', 'dual'); }
+      }
+      function goMenu() {
+        setPaused(false);
+        gameoverOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        liveHint.classList.remove('visible');
+        state.mode = 'start';
+        resetWorld();
+        renderMenu();
+      }
+      bindButton(btnPause, () => setPaused(true));
+      bindButton($('btn-resume'), () => setPaused(false));
+      bindButton($('btn-pause-menu'), goMenu);
+      window.addEventListener('keydown', (e) => { if ((e.code === 'KeyP' || e.code === 'Escape') && state.mode === 'playing') setPaused(!paused); });
+      document.addEventListener('visibilitychange', () => { if (document.hidden && state.mode === 'playing') setPaused(true); });
+
+      // ---- Pose skill (dash, kejut, asap, perisai) + animasi cape/pedang ----
+      function setPose(t) { state.poseType = t; state.poseTimer = 0.6; }
+      function applyPose(dt, now) {
+        const m = thiefModel, b = m.bodyPivot;
+        if (state.poseTimer > 0) {
+          state.poseTimer -= dt;
+          const t = state.poseType;
+          if (t === 0) b.rotation.x = 0.35;
+          else if (t === 1) { m.armL.rotation.x = m.armR.rotation.x = -1.5; b.rotation.x = -0.12; }
+          else if (t === 2) { m.armL.rotation.z = 0.9; m.armR.rotation.z = -0.9; b.rotation.x = 0; }
+          else { m.armL.rotation.x = m.armR.rotation.x = -2.7; m.armL.rotation.z = -0.3; m.armR.rotation.z = 0.3; b.rotation.x = -0.1; }
+        } else { b.rotation.x = 0; m.armL.rotation.z = 0; m.armR.rotation.z = 0; }
+        if (hero.d) m.sackGroup.rotation.x = -0.1 + Math.sin(now * 0.012) * 0.12;
+      }
+
+      // ---- Preview sebelum beli ----
+      function showPreviewEnemies() {
+        for (let i = 0; i < 3; i++) {
+          const r = cops[i].model.root, a = i * 2.094 + 0.5;
+          r.visible = true; r.position.set(Math.sin(a) * 4.2, 0, Math.cos(a) * 4.2); r.rotation.y = a + Math.PI;
+        }
+      }
+      function previewAnim(now) {
+        const m = thiefModel, sw = Math.sin(now * 0.008) * 0.6, f = heroFx();
+        m.legL.rotation.x = sw; m.legR.rotation.x = -sw; m.armL.rotation.x = -sw * 0.8; m.armR.rotation.x = sw * 0.8;
+        m.root.position.y = Math.abs(Math.sin(now * 0.008)) * 0.06;
+        if (pv && pv.k === 'c') {
+          const ph = Math.floor(now / 2200) % 4;
+          if (ph !== lastPh) {
+            lastPh = ph; setPose(ph); showToast(f.n[ph], 1.6);
+            if (ph === 0) spawnParticles(0, 0.4, 0, 12, f.c1, 5.5, 0.9, 0.35);
+            if (ph === 1) { shockRingTimer = 0.45; shockRingMesh.visible = true; shockRingMesh.position.set(0, 0.14, 0); shockRingMat.opacity = 0.9; shockRingMat.color.setHex(f.c1); spawnParticles(0, 0.6, 0, 16, f.c2, 9, 1.1, 0.5); }
+            if (ph === 2) spawnParticles(0, 0.9, 0, 26, f.c2, 7.5, 2.2, 1.1);
+          }
+          m.shieldBubble.visible = ph === 3; m.shieldBubble.rotation.y += 0.05;
+        } else m.shieldBubble.visible = false;
+        applyPose(0.016, now);
+        if (pv && pv.k === 'p') for (let i = 0; i < 3; i++) { const c = cops[i].model; c.legL.rotation.x = sw; c.legR.rotation.x = -sw; c.armL.rotation.x = -sw * 0.8; c.armR.rotation.x = sw * 0.8; }
+      }
+      function renderPrev() {
+        const it = (pv.k === 'c' ? CHARS : PLACES).find((x) => x.id === pv.id), own = owned[it.id], on = sel[pv.k] === it.id, b = $('prev-buy');
+        $('prev-name').textContent = it.name;
+        $('prev-desc').textContent = it.desc + (it.tip ? '. ' + it.tip : '') + (own ? '' : '. Koinmu: ' + coins);
+        b.textContent = on ? 'Dipakai' : own ? 'Pakai' : 'Beli ' + it.price;
+        b.disabled = on; b.className = 'buy' + (own ? '' : ' price');
+      }
+      function enterPreview(k, id) {
+        pv = { k, id }; lastPh = -1;
+        if (k === 'c') applyHero(id); else applyPlace(id);
+        resetWorld();
+        if (k === 'p') showPreviewEnemies();
+        startOverlay.classList.add('previewing');
+        document.querySelector('.menu-card').hidden = true;
+        $('prev-bar').hidden = false;
+        renderPrev();
+      }
+      function exitPreview() {
+        pv = null;
+        startOverlay.classList.remove('previewing');
+        document.querySelector('.menu-card').hidden = false;
+        $('prev-bar').hidden = true;
+        applyHero(sel.c); applyPlace(sel.p);
+        resetWorld();
+        renderMenu();
+      }
+      bindButton($('prev-back'), exitPreview);
+      bindButton($('prev-buy'), () => {
+        const it = (pv.k === 'c' ? CHARS : PLACES).find((x) => x.id === pv.id), b = $('prev-buy');
+        if (!owned[it.id]) {
+          if (coins < it.price) { b.textContent = 'Koin kurang!'; b.classList.add('no'); setTimeout(renderPrev, 900); return; }
+          coins -= it.price; owned[it.id] = 1; sfx.playPickup();
+        }
+        sel[pv.k] = it.id; saveAll(); exitPreview();
+      });
+
       applyPlace(sel.p);
       applyHero(sel.c);
       renderMenu();
@@ -2037,6 +2199,9 @@
         requestAnimationFrame(animate);
         const dt = Math.min(0.05, (now - lastTime) / 1000);
         lastTime = now;
+        const showP = state.mode === 'playing' && !paused;
+        if (btnPause.hidden === showP) btnPause.hidden = !showP;
+        if (paused) { renderer.render(scene, camera); return; }
 
         // Toast fadeout
         if (toastTimer > 0) {
@@ -2076,13 +2241,11 @@
 
         if (state.mode === 'start') {
           // Orbit camera gently around the thief in the plaza on start screen
-          const orbitAng = now * 0.00035;
-          camera.position.set(
-            Math.sin(orbitAng) * 18,
-            15,
-            Math.cos(orbitAng) * 18
-          );
+          const close = pv && pv.k === 'c';
+          const orbitAng = now * 0.00035 * (pv ? 2 : 1), R = close ? 6.5 : 18, H = close ? 4 : 15;
+          camera.position.set(Math.sin(orbitAng) * R, H, Math.cos(orbitAng) * R);
           camera.lookAt(0, 1.1, 0);
+          previewAnim(now);
           renderer.render(scene, camera);
           return;
         }
@@ -2133,6 +2296,7 @@
               targetTilt = -0.28;
             }
           }
+          if (place.drift) state.heading += Math.sin(state.elapsed * 0.8) * place.drift * dt;
           state.tilt += (targetTilt - state.tilt) * Math.min(1, 14 * dt);
 
           // Thief Speed & Forward Auto-Run
@@ -2152,6 +2316,7 @@
           thiefModel.legR.rotation.x = -swing;
           thiefModel.armL.rotation.x = -swing * 0.85;
           thiefModel.armR.rotation.x = swing * 0.85;
+          applyPose(dt, now);
           thiefModel.sackGroup.position.y = 1.02 + Math.abs(Math.sin(state.runPhase)) * 0.06;
           thiefModel.root.position.set(state.playerX, Math.abs(Math.sin(state.runPhase)) * 0.08, state.playerZ);
           thiefModel.root.rotation.y = state.heading;
@@ -2226,6 +2391,7 @@
           }
 
           updateCoins(dt, now);
+          if (place.fog) scene.fog.far = 64 + 34 * Math.sin(state.elapsed * 0.4);
 
           // Difficulty Escalation & Police Spawning
           const escalation = Math.min(1, state.elapsed / 75);
@@ -2234,8 +2400,8 @@
 
           state.spawnTimer -= dt;
           if (activeCount < targetCops && state.spawnTimer <= 0) {
-            spawnCop(false);
-            state.spawnTimer = Math.max(0.85, 2.8 - escalation * 1.9);
+            for (let k = 0; k < (place.swarm || 1); k++) spawnCop(false);
+            state.spawnTimer = Math.max(0.85, 2.8 - escalation * 1.9) * (place.swarm ? 2.2 : 1);
           }
 
           const copSpeed = CONFIG.copBaseSpeed + (CONFIG.copMaxSpeed - CONFIG.copBaseSpeed) * escalation;
@@ -2299,7 +2465,7 @@
             const maxStep = copTurn * dt;
             c.heading += Math.max(-maxStep, Math.min(maxStep, diff));
 
-            const spd = copSpeed * c.speedMul;
+            const spd = copSpeed * c.speedMul * (place.spd || 1);
             const cvx = Math.sin(c.heading) * spd;
             const cvz = Math.cos(c.heading) * spd;
             c.x += cvx * dt;
@@ -2316,14 +2482,14 @@
             c.model.root.rotation.y = c.heading;
 
             // Cop vs Obstacle -> Tumble & KO!
-            const copObs = hitsAnyObstacle(c.x, c.z, CONFIG.copRadius);
+            const copObs = place.ghost ? null : hitsAnyObstacle(c.x, c.z, CONFIG.copRadius);
             if (copObs) {
               knockOutCop(c, c.x - copObs.x, c.z - copObs.z);
               continue;
             }
 
             // Cop vs Thief
-            const catchDist = CONFIG.thiefRadius + CONFIG.copRadius - 0.08;
+            const catchDist = CONFIG.thiefRadius + CONFIG.copRadius - 0.08 + (place.cb || 0);
             if (distSq < catchDist * catchDist) {
               if (state.shieldTimer > 0) {
                 knockOutCop(c, c.x - state.playerX, c.z - state.playerZ);
