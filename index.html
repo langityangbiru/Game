@@ -33,14 +33,14 @@
     }
     #game-canvas { display: block; width: 100%; height: 100%; height: 100dvh; position: fixed; inset: 0; z-index: 1; }
 
-    /* Touch feedback: a solid strip on the edge being held */
-    .touch-zone-fx { position: fixed; top: 0; bottom: 0; width: 50%; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.08s ease-out; }
-    #fx-left { left: 0; border-left: 2px solid var(--marka); background: linear-gradient(90deg, rgba(255, 201, 40, 0.14), transparent 22%); }
-    #fx-right { right: 0; border-right: 2px solid var(--marka); background: linear-gradient(270deg, rgba(255, 201, 40, 0.14), transparent 22%); }
+    /* Touch feedback: panel tebal di sisi yang ditahan (jangan ditipiskan lagi) */
+    .touch-zone-fx { position: fixed; top: 0; bottom: 0; width: 50%; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.06s ease-out; }
+    #fx-left { left: 0; border-left: 14px solid var(--marka); background: linear-gradient(90deg, rgba(255, 201, 40, 0.62), rgba(255, 201, 40, 0.24) 38%, rgba(255, 201, 40, 0.07) 72%, transparent); box-shadow: inset 28px 0 44px -8px rgba(255, 201, 40, 0.8); }
+    #fx-right { right: 0; border-right: 14px solid var(--marka); background: linear-gradient(270deg, rgba(255, 201, 40, 0.62), rgba(255, 201, 40, 0.24) 38%, rgba(255, 201, 40, 0.07) 72%, transparent); box-shadow: inset -28px 0 44px -8px rgba(255, 201, 40, 0.8); }
     .touch-zone-fx.active { opacity: 1; }
     .touch-zone-fx.dual { opacity: 1; border-color: var(--sirine); }
-    #fx-left.dual { background: linear-gradient(90deg, rgba(224, 52, 74, 0.16), transparent 22%); }
-    #fx-right.dual { background: linear-gradient(270deg, rgba(224, 52, 74, 0.16), transparent 22%); }
+    #fx-left.dual { background: linear-gradient(90deg, rgba(224, 52, 74, 0.68), rgba(224, 52, 74, 0.26) 38%, rgba(224, 52, 74, 0.08) 72%, transparent); box-shadow: inset 28px 0 44px -8px rgba(224, 52, 74, 0.85); }
+    #fx-right.dual { background: linear-gradient(270deg, rgba(224, 52, 74, 0.68), rgba(224, 52, 74, 0.26) 38%, rgba(224, 52, 74, 0.08) 72%, transparent); box-shadow: inset -28px 0 44px -8px rgba(224, 52, 74, 0.85); }
 
     #hud {
       position: fixed; inset: 0; z-index: 5; height: 100%; height: 100dvh; pointer-events: none;
@@ -199,6 +199,51 @@
     .vol { display: block; margin-bottom: 12px; }
     .vol span { display: flex; justify-content: space-between; font-weight: 900; margin-bottom: 4px; }
     .vol input { width: 100%; height: 30px; accent-color: var(--marka); touch-action: pan-x; }
+
+    /* ===== Rekor per tempat, bos, tutorial ===== */
+    .best-strip { margin: 0 0 10px; background: var(--kapur); color: var(--ink); border: 3px solid var(--ink); border-radius: 10px; padding: 6px 12px; font-size: 13px; font-weight: 800; line-height: 1.45; }
+    .best-strip b { font-family: var(--font-display); font-weight: 400; font-size: 16px; color: var(--biru); }
+    #boss-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-bottom) + 64px); z-index: 6; width: min(86vw, 380px); pointer-events: none; background: var(--sirine); color: var(--kapur); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 3px 3px 0 var(--ink); padding: 4px 10px 7px; }
+    #boss-name { font-family: var(--font-display); font-weight: 400; font-size: clamp(15px, 3.6vw, 19px); letter-spacing: 0.02em; text-shadow: 1px 1px 0 var(--ink); }
+    .boss-track { height: 12px; border: 2px solid var(--ink); border-radius: 6px; background: var(--ink); overflow: hidden; margin-top: 3px; }
+    #boss-fill { height: 100%; width: 100%; background: var(--marka); transition: width 0.18s ease-out; }
+    #boss-bar.hit { animation: bossHit 0.25s ease-out; }
+    @keyframes bossHit { 0% { transform: translateX(-50%) scale(1.07); } 100% { transform: translateX(-50%) scale(1); } }
+
+    #tutorial-overlay { z-index: 40; }
+    .tut-card { width: min(440px, 100%); max-height: 100%; overflow-y: auto; }
+    @media (max-height: 560px) {
+      .tut-card { padding: 10px 16px; }
+      .tut-card h2 { font-size: 26px !important; margin-bottom: 2px; }
+      .tut-card .badge-title { margin-bottom: 4px; }
+      .tut-demo { height: 64px; margin: 4px 0 6px; }
+      .tut-half { font-size: 16px; }
+      .tut-card .subtitle { margin-bottom: 6px; font-size: 12.5px; }
+      .tut-dots { margin-bottom: 6px; }
+      .tut-card .primary-btn { min-height: 40px; font-size: 19px; margin-top: 0; }
+      .tut-card .primary-btn.alt { min-height: 36px; font-size: 16px; margin-top: 6px; }
+      .tut-card .pc-note { display: none; }
+      @keyframes dotL { 0% { left: 50%; bottom: 6px; } 100% { left: 18%; bottom: 36px; } }
+      @keyframes dotR { 0% { left: 50%; bottom: 6px; } 100% { left: 82%; bottom: 36px; } }
+      @keyframes dotB { 0% { bottom: 6px; box-shadow: 0 0 0 0 rgba(224, 52, 74, 0.7); } 100% { bottom: 40px; box-shadow: 0 0 0 14px rgba(224, 52, 74, 0); } }
+    }
+    .tut-demo { position: relative; height: 128px; display: grid; grid-template-columns: 1fr 1fr; border: 3px solid var(--ink); border-radius: 10px; overflow: hidden; background: #cde6f5; margin: 6px 0 12px; }
+    .tut-half { display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 6px; font-family: var(--font-display); font-size: 21px; color: var(--ink); opacity: 0.55; transition: background 0.15s ease; }
+    .tut-half + .tut-half { border-left: 3px dashed var(--ink); }
+    .tut-half.on { opacity: 1; background: rgba(255, 201, 40, 0.92); animation: tutPulse 0.9s ease-in-out infinite; }
+    .tut-half.on.both { background: rgba(224, 52, 74, 0.9); color: var(--kapur); }
+    @keyframes tutPulse { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.22); } }
+    .tut-dot { position: absolute; left: 50%; bottom: 10px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--ink); border: 3px solid var(--kapur); }
+    .tut-demo[data-m="l"] .tut-dot { animation: dotL 1.5s ease-in-out infinite; }
+    .tut-demo[data-m="r"] .tut-dot { animation: dotR 1.5s ease-in-out infinite; }
+    .tut-demo[data-m="b"] .tut-dot { animation: dotB 1.1s ease-in infinite; }
+    .tut-demo[data-m="x"] .tut-dot { display: none; }
+    @keyframes dotL { 0% { left: 50%; bottom: 10px; } 100% { left: 18%; bottom: 84px; } }
+    @keyframes dotR { 0% { left: 50%; bottom: 10px; } 100% { left: 82%; bottom: 84px; } }
+    @keyframes dotB { 0% { bottom: 10px; box-shadow: 0 0 0 0 rgba(224, 52, 74, 0.7); } 100% { bottom: 96px; box-shadow: 0 0 0 14px rgba(224, 52, 74, 0); } }
+    .tut-dots { display: flex; justify-content: center; gap: 8px; margin: 0 0 12px; }
+    .tut-dots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); background: var(--kapur); opacity: 0.6; }
+    .tut-dots i.on { background: var(--marka); opacity: 1; }
   </style>
 </head>
 <body>
@@ -259,6 +304,12 @@
   <!-- Dynamic event toast -->
   <div id="toast-banner"></div>
 
+  <!-- Bar nyawa bos -->
+  <div id="boss-bar" hidden>
+    <div id="boss-name">Bos</div>
+    <div class="boss-track"><div id="boss-fill"></div></div>
+  </div>
+
   <!-- Main Menu -->
   <div id="start-overlay" class="overlay">
     <div class="card menu-card">
@@ -285,8 +336,10 @@
           <div class="guide-box"><div class="guide-label">Tahan kiri</div><div class="guide-desc">Belok kiri tajam</div></div>
           <div class="guide-box"><div class="guide-label">Tahan kanan</div><div class="guide-desc">Belok kanan tajam</div></div>
         </div>
+        <div class="best-strip" id="best-strip"></div>
         <div class="guide-dual"><strong>Tahan keduanya</strong> untuk power-up yang tersimpan, atau sprint dash kalau belum ada.</div>
         <div class="pc-note">Di komputer: klik kiri/kanan mouse, atau tombol A, D, panah, dan spasi.</div>
+        <button id="btn-tut" class="primary-btn alt" type="button">Lihat tutorial</button>
       </div>
       <div id="tab-chars" class="tab-body" hidden></div>
       <div id="tab-places" class="tab-body" hidden></div>
@@ -297,7 +350,7 @@
       <div class="meta"><b id="prev-name"></b><small id="prev-desc"></small></div>
       <div class="btns"><button id="prev-buy" class="buy" type="button"></button><button id="prev-back" class="buy view" type="button">Kembali</button></div>
     </div>
-    <div class="wm">Made by Langzzz</div>
+    <div class="wm" id="wm">Made by Langzzz</div>
   </div>
 
   <!-- Game Over Screen -->
@@ -316,7 +369,7 @@
           <div id="final-time" class="stat-card-val">0.0s</div>
         </div>
         <div class="stat-card">
-          <div class="stat-card-label">Terbaik</div>
+          <div class="stat-card-label">Rekor tempat</div>
           <div id="final-best" class="stat-card-val gold">0.0s</div>
         </div>
         <div class="stat-card">
@@ -339,6 +392,24 @@
       <label class="vol"><span>Suara efek <b id="sv-val">100%</b></span><input id="sv" type="range" min="0" max="100" step="5" value="100"></label>
       <button id="btn-resume" class="primary-btn" type="button">Lanjut main</button>
       <button id="btn-pause-menu" class="primary-btn alt" type="button">Main Menu</button>
+    </div>
+  </div>
+
+  <!-- Tutorial pertama main -->
+  <div id="tutorial-overlay" class="overlay hidden">
+    <div class="card tut-card">
+      <div class="badge-title" id="tut-badge">Cara main 1/4</div>
+      <h2 id="tut-title" style="font-size:clamp(28px,8vw,38px)">Tahan kiri</h2>
+      <div class="tut-demo" id="tut-demo" data-m="l">
+        <div class="tut-half" id="tut-l"></div>
+        <div class="tut-half" id="tut-r"></div>
+        <i class="tut-dot"></i>
+      </div>
+      <p class="subtitle" id="tut-desc"></p>
+      <div class="tut-dots" id="tut-dots"></div>
+      <button id="tut-next" class="primary-btn" type="button">Lanjut</button>
+      <button id="tut-skip" class="primary-btn alt" type="button">Lewati</button>
+      <div class="pc-note">Di komputer: klik kiri/kanan mouse, atau A, D, panah. Spasi untuk dash.</div>
     </div>
   </div>
 
@@ -505,8 +576,23 @@
       const btnFullscreen = document.getElementById('btn-fullscreen');
       const btnExitFullscreen = document.getElementById('btn-exit-fullscreen');
 
-      let bestScore = parseFloat(localStorage.getItem(STORAGE_KEY_BEST) || '0') || 0;
-      bestText.textContent = bestScore.toFixed(1) + 's';
+      // Rekor dipisah per tempat. Rekor lama (satu angka) dipindah ke Alun-Alun.
+      const STORAGE_KEY_BEST_PLACE = 'mg_best_place_v1';
+      let bestByPlace = null;
+      try { bestByPlace = JSON.parse(localStorage.getItem(STORAGE_KEY_BEST_PLACE) || 'null'); } catch (e) { bestByPlace = null; }
+      if (!bestByPlace || typeof bestByPlace !== 'object') {
+        bestByPlace = {};
+        const oldBest = parseFloat(localStorage.getItem(STORAGE_KEY_BEST) || '0') || 0;
+        if (oldBest > 0) bestByPlace.alun = oldBest;
+        try { localStorage.setItem(STORAGE_KEY_BEST_PLACE, JSON.stringify(bestByPlace)); } catch (e) { /* ignore */ }
+      }
+      function saveBestMap() { try { localStorage.setItem(STORAGE_KEY_BEST_PLACE, JSON.stringify(bestByPlace)); } catch (e) { /* ignore */ } }
+      let bestScore = 0; // rekor tempat yang sedang dipilih
+      function refreshBest() {
+        bestScore = bestByPlace[place.id] || 0;
+        bestText.textContent = bestScore.toFixed(1) + 's';
+      }
+      bestText.textContent = '0.0s';
       btnSound.textContent = sfx.muted ? 'Senyap' : 'Suara';
 
       let toastTimer = 0;
@@ -1679,6 +1765,7 @@
             spawnParticles(state.playerX, 0.6, state.playerZ, 16, heroFx().c2, 9, 1.1, 0.5);
             state.cameraShake = 0.5;
             skillFx('shock');
+            bossShock();
             cops.forEach((c) => {
               if (!c.active || c.state === 'knocked') return;
               const dx = c.x - state.playerX;
@@ -1690,6 +1777,7 @@
           } else if (p.id === 'SMOKE') {
             spawnParticles(state.playerX, 0.9, state.playerZ, 26, heroFx().c2, 7.5, 2.2, 1.1);
             skillFx('smoke');
+            bossSmoke();
             cops.forEach((c) => {
               if (!c.active || c.state === 'knocked') return;
               const dx = c.x - state.playerX;
@@ -1784,8 +1872,10 @@
         timerText.textContent = '0.0';
         koText.textContent = '0';
         resetCoins();
+        scene.fog.near = 48;
         scene.fog.far = 98;
         endVehicle(true);
+        bossReset();
         updatePowerHUD();
       }
 
@@ -1803,6 +1893,7 @@
         // Spawn initial 2 pursuers
         spawnCop(true);
         spawnCop(true);
+        if (!LS.get('mg_tut_done', false)) openTutorial(true);
       }
 
       function endGame(reasonText, titleText = 'TERTANGKAP!') {
@@ -1816,10 +1907,12 @@
 
         spawnParticles(state.playerX, 0.9, state.playerZ, 18, 0xff4757, 7, 1.2, 0.65);
 
+        bossBarHide();
         const isNewBest = state.elapsed > bestScore;
         if (isNewBest) {
           bestScore = state.elapsed;
-          localStorage.setItem(STORAGE_KEY_BEST, bestScore.toFixed(2));
+          bestByPlace[place.id] = bestScore;
+          saveBestMap();
           bestText.textContent = bestScore.toFixed(1) + 's';
         }
 
@@ -1983,6 +2076,7 @@
           c.model = m;
           c.active = false;
         });
+        buildBossModel();
       }
 
       function applyPlace(id) {
@@ -2006,6 +2100,8 @@
         });
         rebuildEnemies();
         buildLandmarks(p.id);
+        refreshBest();
+        applyWeather(p.id);
         if (musId !== p.id) { musId = p.id; startMusic(p.id); }
       }
 
@@ -2020,17 +2116,23 @@
       // ---- Menu UI ----
       const avatar = (c) => { const d = c.av || c.d; return `<i class="av" style="--s:${hx(d.skin)};--t:${hx(d.top)};--h:${hx(d.hc === undefined ? d.skin : d.hc)}"></i>`; };
       const placeAv = (p) => `<i class="av pl" style="--a:${hx(p.sky)};--b:${p.g ? p.g[0] : '#7a92c2'}"></i>`;
+      function syncWm() {
+        const on = document.querySelector('.tab.on');
+        $('wm').hidden = !(on && on.dataset.tab === 'main' && !document.querySelector('.menu-card').hidden);
+      }
       function renderMenu() {
+        syncWm();
         $('menu-coins').textContent = coins;
         const row = (k, it, av) => {
           const own = owned[it.id], on = sel[k] === it.id;
-          return `<div class="item${on ? ' sel' : ''}">${av}<div class="meta"><b>${it.name}</b><small>${it.desc}${it.tip ? '. ' + it.tip : ''}</small></div><div class="btns"><button type="button" class="buy view" data-act="v" data-k="${k}" data-id="${it.id}">Lihat</button><button type="button" class="buy${own ? '' : ' price'}" data-k="${k}" data-id="${it.id}"${on ? ' disabled' : ''}>${on ? 'Dipakai' : own ? 'Pakai' : 'Beli ' + it.price}</button></div></div>`;
+          return `<div class="item${on ? ' sel' : ''}">${av}<div class="meta"><b>${it.name}</b><small>${it.desc}${it.tip ? '. ' + it.tip : ''}${it.wxn ? '. Cuaca: ' + it.wxn + '. Bos: ' + it.boss.name + '. Rekor: ' + (bestByPlace[it.id] || 0).toFixed(1) + 's' : ''}</small></div><div class="btns"><button type="button" class="buy view" data-act="v" data-k="${k}" data-id="${it.id}">Lihat</button><button type="button" class="buy${own ? '' : ' price'}" data-k="${k}" data-id="${it.id}"${on ? ' disabled' : ''}>${on ? 'Dipakai' : own ? 'Pakai' : 'Beli ' + it.price}</button></div></div>`;
         };
         $('tab-chars').innerHTML = CHARS.map((c) => row('c', c, avatar(c))).join('');
         $('tab-places').innerHTML = PLACES.map((p) => row('p', p, placeAv(p))).join('');
         renderQuest();
         $('sum-c').textContent = hero.name;
         $('sum-p').textContent = place.name;
+        $('best-strip').innerHTML = 'Rekor di ' + place.name + ': <b>' + (bestByPlace[place.id] || 0).toFixed(1) + 's</b><br>Cuaca: ' + place.wxn + '. Bos: ' + place.boss.name + ' (muncul tiap ' + Math.round(CONFIG.bossInterval / 60) + ' menit).';
         $('sum-m').textContent = 'Tempat, musik: ' + (MUS[place.id] || MUS.alun).t;
       }
       ['tab-chars', 'tab-places'].forEach((tid) => $(tid).addEventListener('click', (e) => {
@@ -2053,6 +2155,7 @@
         sfx.unlock();
         document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));
         ['main', 'chars', 'places', 'quest'].forEach((n) => { $('tab-' + n).hidden = n !== t.dataset.tab; });
+        syncWm();
       }));
       bindButton($('btn-menu'), () => {
         gameoverOverlay.classList.add('hidden');
@@ -2213,8 +2316,8 @@
         if (!q) return;
         const o = vehGroup.position;
         let best = null, bd = 1600;
-        cops.forEach((c) => {
-          if (!c.active || c.state === 'knocked') return;
+        cops.concat(boss.active ? [boss] : []).forEach((c) => {
+          if (!c.active || c.state === 'knocked' || c.state === 'dying') return;
           const dx = c.x - o.x, dz = c.z - o.z, d = dx * dx + dz * dz;
           if (d < bd) { bd = d; best = c; }
         });
@@ -2229,12 +2332,12 @@
         const col = veh().pc;
         shots.forEach((q) => {
           if (!q.on) return;
-          const t = q.t && q.t.active && q.t.state !== 'knocked' ? q.t : null;
+          const t = q.t && q.t.active && q.t.state !== 'knocked' && q.t.state !== 'dying' ? q.t : null;
           if (t) {
             const dx = t.x - q.x, dz = t.z - q.z, d = Math.hypot(dx, dz) || 1, k = Math.min(1, 10 * dt);
             q.vx += (dx / d * 36 - q.vx) * k; q.vz += (dz / d * 36 - q.vz) * k;
-            if (d < 1.4) {
-              knockOutCop(t, q.vx, q.vz);
+            if (d < (t.isBoss ? 2.4 : 1.4)) {
+              if (t.isBoss) hurtBoss(0.25, q.vx, q.vz); else knockOutCop(t, q.vx, q.vz);
               spawnParticles(q.x, 1, q.z, 14, col, 7, 1.3, 0.45);
               ringBurst(q.x, 0.3, q.z, col, 3, 0.35, 0);
               q.on = false; q.mesh.visible = false; return;
@@ -2501,6 +2604,7 @@
       $('sv').addEventListener('change', () => sfx.playCoin());
       syncVol();
       function setPaused(v) {
+        if (tutOpen) return;
         if (v && state.mode !== 'playing') return;
         paused = v;
         $('pause-overlay').classList.toggle('hidden', !v);
@@ -2565,7 +2669,7 @@
       function renderPrev() {
         const it = (pv.k === 'c' ? CHARS : PLACES).find((x) => x.id === pv.id), own = owned[it.id], on = sel[pv.k] === it.id, b = $('prev-buy');
         $('prev-name').textContent = it.name;
-        $('prev-desc').textContent = it.desc + (it.tip ? '. ' + it.tip : '') + (own ? '' : '. Koinmu: ' + coins);
+        $('prev-desc').textContent = it.desc + (it.tip ? '. ' + it.tip : '') + (it.wxn ? '. Cuaca: ' + it.wxn + '. Rekor: ' + (bestByPlace[it.id] || 0).toFixed(1) + 's' : '') + (own ? '' : '. Koinmu: ' + coins);
         b.textContent = on ? 'Dipakai' : own ? 'Pakai' : 'Beli ' + it.price;
         b.disabled = on; b.className = 'buy' + (own ? '' : ' price');
       }
@@ -2576,6 +2680,7 @@
         if (k === 'p') showPreviewEnemies();
         startOverlay.classList.add('previewing');
         document.querySelector('.menu-card').hidden = true;
+        syncWm();
         $('prev-bar').hidden = false;
         renderPrev();
       }
@@ -2598,6 +2703,473 @@
         sel[pv.k] = it.id; saveAll(); exitPreview();
       });
 
+
+      // =========================================================================
+      // TUTORIAL, BOS TIAP TEMPAT, CUACA TIAP TEMPAT
+      // =========================================================================
+      CONFIG.bossInterval = 120;   // detik: bos pertama muncul di detik ini, lalu tiap selang ini setelah bos kalah
+      CONFIG.bossReward = 8;       // koin dari mengalahkan bos
+      stats.boss = stats.boss || 0;
+      MIS.push({ id: 'm12', t: 'Kalahkan 3 bos', g: 3, v: () => stats.boss || 0, r: 40 });
+
+      // ---- Data bos + cuaca per tempat ----
+      Object.assign(PLACES[0], { wxn: 'daun melayang', boss: { name: 'Jenderal Polisi', cop: true, s: 2.2, hp: 6,
+        deco: (bp) => { bx(bp, 0.3, 0.3, 0.06, 0xffc928, 0.2, 1.2, 0.38); bx(bp, 0.7, 0.14, 0.4, 0xffc928, 0, 1.95, 0.02); } } });
+      Object.assign(PLACES[1], { wxn: 'daun berguguran', boss: { name: 'Hokage Palsu', s: 2.2, hp: 6,
+        d: { x: 'ninja', skin: 0xf4c49c, top: 0x2f3a52, sleeve: 0x2f3a52, bot: 0x232c40 },
+        deco: (bp) => { cn(bp, 0.66, 0.5, 0xd0202a, 0, 2.05, 0); cy(bp, 0.36, 0.36, 0.14, 0xf4f4f4, 0, 1.9, 0); bx(bp, 0.9, 1.3, 0.06, 0xf4f4f4, 0, 1.0, -0.4); bx(bp, 0.9, 0.12, 0.07, 0xd0202a, 0, 0.4, -0.4); } } });
+      Object.assign(PLACES[2], { wxn: 'badai debu', boss: { name: 'Kaisar Friezo', s: 2.3, hp: 6,
+        d: { x: 'saiba', skin: 0xf0f0f4, top: 0x8a4fc0, bot: 0xf0f0f4, hk: 1.1, eye: 0xd0202a },
+        deco: (bp) => { [-1, 1].forEach((sd) => { cn(bp, 0.12, 0.5, 0xf0f0f4, sd * 0.26, 1.98, 0, 0, -sd * 0.5); sp(bp, 0.2, 0x8a4fc0, sd * 0.44, 1.35, 0); }); } } });
+      Object.assign(PLACES[3], { wxn: 'ombak dan percikan air', boss: { name: 'Laksamana Magma', s: 2.2, hp: 6,
+        d: { x: 'marine', skin: 0xf4c49c, top: 0xd0202a, sleeve: 0xd0202a, bot: 0x1e3a8a },
+        deco: (bp) => { bx(bp, 0.95, 1.3, 0.07, 0xf4f4f4, 0, 1.0, -0.42); [-1, 1].forEach((sd) => sp(bp, 0.16, 0xffc928, sd * 0.44, 1.38, 0)); } } });
+      Object.assign(PLACES[4], { wxn: 'bara senja', boss: { name: 'Raja Holo', s: 2.3, hp: 6,
+        d: { x: 'hollow', skin: 0xf0f0f0, top: 0x14141c, sleeve: 0x14141c, bot: 0x14141c, k: 1.1, hk: 1.2 },
+        deco: (bp) => { spikes(bp, 0xf4f4f4, 6, 0.45, 1.95, 0.25); } } });
+      Object.assign(PLACES[5], { wxn: 'hujan dan petir', boss: { name: 'Raja Kutukan', s: 2.2, hp: 6,
+        d: { x: 'curse', skin: 0x7a5aa8, top: 0x1a0a30, sleeve: 0x1a0a30, bot: 0x2c1a4a, eye: 0xff4040 },
+        deco: (bp) => { [-1, 1].forEach((sd) => { bx(bp, 0.06, 0.05, 0.04, 0xff4040, sd * 0.17, 1.92, 0.2); cn(bp, 0.08, 0.5, 0x3b2260, sd * 0.62, 1.1, 0, 0, -sd * 0.8); }); } } });
+      Object.assign(PLACES[6], { wxn: 'abu dan puing', boss: { name: 'Raja Monster', s: 2.4, hp: 6,
+        d: { x: 'monster', skin: 0x59a64a, top: 0x2f7a2a, bot: 0x2f6a30, k: 1.2, eye: 0xffee66 },
+        deco: (bp) => { cy(bp, 0.4, 0.32, 0.2, 0xffc928, 0, 2.08, 0); spikes(bp, 0xffc928, 5, 0.3, 2.16, 0.3); } } });
+
+      // ---- Tutorial ----
+      const TUT = [
+        { t: 'Tahan KIRI', d: 'Tahan sisi kiri layar: karakter belok kiri tajam. Lepas, dia lari lurus sendiri.', m: 'l', l: 'KIRI', r: '', on: [1, 0] },
+        { t: 'Tahan KANAN', d: 'Tahan sisi kanan layar: karakter belok kanan tajam.', m: 'r', l: '', r: 'KANAN', on: [0, 1] },
+        { t: 'Tahan KEDUANYA', d: 'Tahan kiri dan kanan bersamaan: pakai power-up yang tersimpan, atau dash kalau belum ada.', m: 'b', l: 'KIRI', r: 'KANAN', on: [1, 1] },
+        { t: 'Pancing musuh', d: 'Belok tajam supaya musuh menabrak rintangan atau sesama mereka. Jangan sampai kamu yang menabrak!', m: 'x', l: 'MUSUH', r: 'RINTANGAN', on: [0, 0] }
+      ];
+      const tutEl = $('tutorial-overlay');
+      let tutOpen = false, tutStep = 0, tutResume = false;
+      function renderTut() {
+        const T = TUT[tutStep];
+        $('tut-badge').textContent = 'Cara main ' + (tutStep + 1) + '/' + TUT.length;
+        $('tut-title').textContent = T.t;
+        $('tut-desc').textContent = T.d;
+        $('tut-demo').dataset.m = T.m;
+        const L = $('tut-l'), R = $('tut-r');
+        L.textContent = T.l; R.textContent = T.r;
+        L.className = 'tut-half' + (T.on[0] ? ' on' : '') + (T.on[0] && T.on[1] ? ' both' : '');
+        R.className = 'tut-half' + (T.on[1] ? ' on' : '') + (T.on[0] && T.on[1] ? ' both' : '');
+        $('tut-dots').innerHTML = TUT.map((x, i) => '<i' + (i === tutStep ? ' class="on"' : '') + '></i>').join('');
+        $('tut-next').textContent = tutStep === TUT.length - 1 ? (tutResume ? 'Mulai!' : 'Selesai') : 'Lanjut';
+        $('tut-skip').hidden = tutStep === TUT.length - 1;
+      }
+      function openTutorial(resume) {
+        tutOpen = true; tutStep = 0; tutResume = !!resume;
+        if (resume) {
+          paused = true;
+          releaseStuckInput();
+          fxLeft.classList.remove('active', 'dual');
+          fxRight.classList.remove('active', 'dual');
+        }
+        tutEl.classList.remove('hidden');
+        renderTut();
+      }
+      function closeTutorial() {
+        if (!tutOpen) return;
+        tutOpen = false;
+        tutEl.classList.add('hidden');
+        LS.set('mg_tut_done', true);
+        if (tutResume) { paused = false; releaseStuckInput(); }
+        tutResume = false;
+      }
+      function tutNext() {
+        if (tutStep >= TUT.length - 1) closeTutorial();
+        else { tutStep++; renderTut(); }
+      }
+      bindButton($('tut-next'), tutNext);
+      bindButton($('tut-skip'), closeTutorial);
+      bindButton($('btn-tut'), () => openTutorial(false));
+      window.addEventListener('keydown', (e) => {
+        if (!tutOpen) return;
+        if (e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); tutNext(); }
+      }, true);
+
+      // ---- Bos ----
+      const boss = { active: false, model: null, def: null, state: 'chase', x: 0, z: 0, heading: 0, hp: 6, maxHp: 6, stunTimer: 0, hitCd: 0, runPhase: 0, dyingT: 0, isBoss: true, ring: null };
+      const bossBarEl = $('boss-bar'), bossFillEl = $('boss-fill'), bossNameEl = $('boss-name');
+      function bossBarHide() { bossBarEl.hidden = true; }
+      function bossBarUpdate() {
+        bossFillEl.style.width = Math.max(0, boss.hp / boss.maxHp * 100) + '%';
+        bossBarEl.classList.remove('hit'); void bossBarEl.offsetWidth; bossBarEl.classList.add('hit');
+      }
+      function buildBossModel() {
+        if (boss.model) { scene.remove(boss.model.root); boss.model = null; }
+        boss.active = false; boss.def = null;
+        const def = place.boss;
+        if (!def) return;
+        const m = def.cop ? createCopModel() : buildHuman(def.d);
+        m.root.scale.setScalar(def.s || 2.2);
+        if (def.deco) def.deco(m.bodyPivot);
+        const ring = new THREE.Mesh(new THREE.RingGeometry(0.62, 0.78, 28).rotateX(-Math.PI / 2),
+          new THREE.MeshBasicMaterial({ color: 0xff3b3b, transparent: true, opacity: 0.6, side: THREE.DoubleSide, depthWrite: false }));
+        ring.position.y = 0.07;
+        m.root.add(ring);
+        boss.ring = ring;
+        m.root.visible = false;
+        scene.add(m.root);
+        boss.model = m; boss.def = def;
+      }
+      function bossReset() {
+        boss.active = false;
+        if (boss.model) {
+          boss.model.root.visible = false;
+          boss.model.root.position.y = 0;
+          boss.model.root.scale.setScalar(boss.def.s || 2.2);
+          boss.model.bodyPivot.rotation.set(0, 0, 0);
+        }
+        bossBarHide();
+        state.nextBoss = CONFIG.bossInterval;
+        wxState.bolt = 10;
+      }
+      function spawnBoss() {
+        if (!place.boss || !boss.model) return;
+        let sx = 0, sz = 0, ok = false;
+        for (let i = 0; i < 12; i++) {
+          const a = state.heading + (Math.random() - 0.5) * 2.4;
+          sx = state.playerX + Math.sin(a) * 38; sz = state.playerZ + Math.cos(a) * 38;
+          if (!hitsAnyObstacle(sx, sz, 2.4)) { ok = true; break; }
+        }
+        if (!ok) { sx = state.playerX + Math.sin(state.heading) * 38; sz = state.playerZ + Math.cos(state.heading) * 38; }
+        const def = boss.def, m = boss.model;
+        boss.active = true; boss.state = 'chase';
+        boss.x = sx; boss.z = sz;
+        boss.heading = Math.atan2(state.playerX - sx, state.playerZ - sz);
+        boss.maxHp = boss.hp = def.hp || 6;
+        boss.stunTimer = 0; boss.hitCd = 0.6; boss.runPhase = 0;
+        m.root.visible = true;
+        m.root.scale.setScalar(def.s || 2.2);
+        m.root.position.set(sx, 0, sz);
+        m.root.rotation.y = boss.heading;
+        m.bodyPivot.rotation.set(0, 0, 0);
+        boss.ring.visible = true;
+        bossNameEl.textContent = def.name;
+        bossFillEl.style.width = '100%';
+        bossBarEl.hidden = false;
+        showToast('BOS: ' + def.name + '!', 2.6);
+        state.cameraShake = Math.max(state.cameraShake, 0.5);
+        flashScreen(0xff3b3b, 0.3);
+        sfx.playSirenChirp();
+        sfx.tone(140, 60, 0.6, 'sawtooth', 0.08);
+      }
+      function hurtBoss(dmg, px, pz, stun) {
+        if (!boss.active || boss.state === 'dying') return;
+        boss.hp = Math.max(0, boss.hp - dmg);
+        bossBarUpdate();
+        const big = dmg >= 1;
+        spawnParticles(boss.x, 2.2, boss.z, big ? 14 : 3, big ? 0xffffff : 0xffc928, big ? 7 : 3, big ? 1.5 : 0.9, 0.5);
+        if (big) {
+          ringBurst(boss.x, 0.3, boss.z, 0xff3b3b, 6, 0.45, 0);
+          state.cameraShake = Math.max(state.cameraShake, 0.35);
+          sfx.playKO();
+        }
+        if (boss.hp <= 0) { killBoss(); return; }
+        if (big) {
+          const mag = Math.hypot(px, pz) || 1;
+          boss.x += px / mag * 2.4; boss.z += pz / mag * 2.4;
+          boss.model.root.position.x = boss.x; boss.model.root.position.z = boss.z;
+          boss.state = 'stunned'; boss.stunTimer = stun || 1.1;
+        }
+      }
+      function killBoss() {
+        boss.state = 'dying'; boss.dyingT = 1.7;
+        const R = CONFIG.bossReward;
+        coins += R; runCoins += R; stats.coins += R; stats.boss = (stats.boss || 0) + 1;
+        state.koCount += 3;
+        koText.textContent = String(state.koCount);
+        coinText.textContent = String(runCoins);
+        LS.set('mg_coins', coins); LS.set('mg_stats', stats);
+        state.nextBoss = state.elapsed + CONFIG.bossInterval;
+        bossBarHide();
+        boss.ring.visible = false;
+        showToast('BOS KALAH! +' + R + ' koin', 2.4);
+        sfx.playPickup();
+        flashScreen(0xffc928, 0.35);
+        state.cameraShake = 0.6;
+        spawnParticles(boss.x, 2.0, boss.z, 30, 0xffc928, 9, 1.6, 0.9);
+        spawnParticles(boss.x, 2.0, boss.z, 20, 0xffffff, 7, 1.3, 0.7);
+        ringBurst(boss.x, 0.3, boss.z, 0xffc928, 10, 0.7, 0);
+        ringBurst(boss.x, 0.3, boss.z, 0xffffff, 14, 0.9, 0.12);
+      }
+      function bossShock() {
+        if (!boss.active || boss.state === 'dying') return;
+        const dx = boss.x - state.playerX, dz = boss.z - state.playerZ;
+        if (dx * dx + dz * dz < 17 * 17) hurtBoss(2, dx, dz, 1.6);
+      }
+      function bossSmoke() {
+        if (!boss.active || boss.state === 'dying') return;
+        const dx = boss.x - state.playerX, dz = boss.z - state.playerZ;
+        if (dx * dx + dz * dz < 14 * 14) { boss.state = 'stunned'; boss.stunTimer = 2.4; }
+      }
+      function updateBoss(dt, now) {
+        if (state.mode !== 'playing') return;
+        if (!boss.active) {
+          if (place.boss && boss.model && state.elapsed >= state.nextBoss) spawnBoss();
+          return;
+        }
+        const m = boss.model, def = boss.def;
+        if (boss.hitCd > 0) boss.hitCd -= dt;
+        boss.ring.material.opacity = 0.45 + 0.25 * Math.sin(now * 0.012);
+        boss.ring.scale.setScalar(1 + 0.1 * Math.sin(now * 0.012));
+
+        if (boss.state === 'dying') {
+          boss.dyingT -= dt;
+          const u = Math.max(0, boss.dyingT);
+          m.root.rotation.y += 11 * dt;
+          m.bodyPivot.rotation.x = -Math.min(1.3, (1.7 - u) * 2.2);
+          m.root.position.y = Math.max(0, Math.sin((1.7 - u) * Math.PI * 0.6) * 2.2);
+          if (u < 0.5) m.root.scale.setScalar(Math.max(0.01, (def.s || 2.2) * u / 0.5));
+          if (u <= 0) { boss.active = false; m.root.visible = false; }
+          return;
+        }
+
+        if (boss.state === 'stunned') {
+          boss.stunTimer -= dt;
+          m.bodyPivot.rotation.z = Math.sin(now * 0.035) * 0.2;
+          if (boss.stunTimer <= 0) { boss.state = 'chase'; m.bodyPivot.rotation.z = 0; }
+        } else {
+          const enraged = boss.hp <= boss.maxHp / 2;
+          let toX = state.playerX - boss.x, toZ = state.playerZ - boss.z;
+          if (toX * toX + toZ * toZ > 85 * 85) {
+            // ketinggalan terlalu jauh: muncul lagi di depan pemain
+            const a = state.heading + (Math.random() - 0.5) * 1.6;
+            boss.x = state.playerX + Math.sin(a) * 40; boss.z = state.playerZ + Math.cos(a) * 40;
+            toX = state.playerX - boss.x; toZ = state.playerZ - boss.z;
+          }
+          const desired = Math.atan2(toX, toZ);
+          let diff = desired - boss.heading;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          const step = (enraged ? 2.1 : 1.7) * dt;
+          boss.heading += Math.max(-step, Math.min(step, diff));
+          const spd = enraged ? 10.8 : 9.2;
+          boss.x += Math.sin(boss.heading) * spd * dt;
+          boss.z += Math.cos(boss.heading) * spd * dt;
+          boss.runPhase += spd * 0.9 * dt;
+          const sw = Math.sin(boss.runPhase) * 0.6;
+          m.legL.rotation.x = sw; m.legR.rotation.x = -sw;
+          m.armL.rotation.x = -sw * 0.8; m.armR.rotation.x = sw * 0.8;
+          m.root.position.set(boss.x, Math.abs(Math.sin(boss.runPhase)) * 0.12, boss.z);
+          m.root.rotation.y = boss.heading;
+          if (!place.ghost) {
+            const ob = hitsAnyObstacle(boss.x, boss.z, 1.3);
+            if (ob) {
+              ob.active = false;
+              placeObstacleFar(ob, CONFIG.obstacleSpawnMin, CONFIG.obstacleSpawnMax, true);
+              spawnParticles(ob.x, 1.0, ob.z, 10, 0xd6d1c4, 6, 1.3, 0.5);
+              hurtBoss(1, boss.x - ob.x, boss.z - ob.z, 1.1);
+              if (!boss.active || boss.state === 'dying') return;
+            }
+          }
+        }
+
+        const dx = state.playerX - boss.x, dz = state.playerZ - boss.z, R = CONFIG.thiefRadius + 1.4;
+        if (dx * dx + dz * dz < R * R) {
+          if (state.shieldTimer > 0) {
+            if (boss.hitCd <= 0) { boss.hitCd = 0.9; hurtBoss(1, -dx, -dz, 1.3); }
+          } else if (boss.state === 'chase') {
+            endGame('Kamu dihajar ' + def.name + '!', 'DIHAJAR BOS!');
+          }
+        }
+      }
+
+      // ---- Cuaca ----
+      const wxState = { gust: 0, kick: 0, bolt: 12 };
+      const WXC = {};
+      let wxCur = null;
+      const wxWrap = (v, c, S) => c + ((((v - c + S / 2) % S) + S) % S - S / 2);
+      const dotTex = (() => {
+        const c = document.createElement('canvas'); c.width = c.height = 32;
+        const g = c.getContext('2d'), gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+        gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+        return new THREE.CanvasTexture(c);
+      })();
+
+      // Partikel melayang yang menempel di dunia (daun, debu, bara, abu)
+      function makePts(cfg) {
+        const n = cfg.n, W = cfg.w || 64, H = cfg.h || 12;
+        const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), ph = new Float32Array(n);
+        const cs = cfg.colors.map((c) => new THREE.Color(c));
+        for (let i = 0; i < n; i++) {
+          pos[i * 3] = (Math.random() - 0.5) * W; pos[i * 3 + 1] = Math.random() * H + 0.3; pos[i * 3 + 2] = (Math.random() - 0.5) * W;
+          const c = cs[i % cs.length]; col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+          ph[i] = Math.random() * 6.283;
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        const mat = new THREE.PointsMaterial({ size: cfg.size, map: dotTex, vertexColors: true, transparent: true, opacity: cfg.op || 0.85, depthWrite: false, blending: cfg.add ? THREE.AdditiveBlending : THREE.NormalBlending });
+        const obj = new THREE.Points(geo, mat);
+        obj.frustumCulled = false;
+        return {
+          obj,
+          update(dt, now, px, pz, k) {
+            const v = cfg.v, sw = cfg.sway || 0, t = now * 0.001;
+            for (let i = 0; i < n; i++) {
+              const j = i * 3;
+              pos[j] += (v[0] * k + Math.sin(t * 0.9 + ph[i]) * sw) * dt;
+              pos[j + 1] += (v[1] + Math.sin(t * 1.3 + ph[i] * 2) * sw * 0.35) * dt;
+              pos[j + 2] += (v[2] * k + Math.cos(t * 0.8 + ph[i]) * sw) * dt;
+              pos[j] = wxWrap(pos[j], px, W); pos[j + 2] = wxWrap(pos[j + 2], pz, W);
+              if (pos[j + 1] < 0.2) pos[j + 1] += H; else if (pos[j + 1] > H + 0.2) pos[j + 1] -= H;
+            }
+            geo.attributes.position.needsUpdate = true;
+          }
+        };
+      }
+
+      // Hujan: garis jatuh + cipratan di tanah
+      function makeRain() {
+        const n = 380, W = 56, H = 22;
+        const g = new THREE.Group();
+        const im = new THREE.InstancedMesh(new THREE.BoxGeometry(0.05, 1.8, 0.05),
+          new THREE.MeshBasicMaterial({ color: 0xcfe0ff, transparent: true, opacity: 0.55, depthWrite: false, fog: false }), n);
+        im.frustumCulled = false;
+        const P = new Float32Array(n * 3), SP = new Float32Array(n);
+        for (let i = 0; i < n; i++) {
+          P[i * 3] = (Math.random() - 0.5) * W; P[i * 3 + 1] = Math.random() * H; P[i * 3 + 2] = (Math.random() - 0.5) * W;
+          SP[i] = 0.85 + Math.random() * 0.3;
+        }
+        const dm = new THREE.Object3D(); dm.rotation.z = 0.12; dm.updateMatrix();
+        g.add(im);
+        const splG = new THREE.RingGeometry(0.12, 0.2, 10).rotateX(-Math.PI / 2);
+        const spl = [];
+        for (let i = 0; i < 26; i++) {
+          const mt = new THREE.MeshBasicMaterial({ color: 0xdfeaff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+          const ms = new THREE.Mesh(splG, mt); ms.visible = false; g.add(ms);
+          spl.push({ ms, mt, t: 0, on: false });
+        }
+        let acc = 0;
+        return {
+          obj: g,
+          update(dt, now, px, pz) {
+            for (let i = 0; i < n; i++) {
+              const j = i * 3;
+              P[j] += 4.1 * SP[i] * dt;
+              P[j + 1] -= 34 * SP[i] * dt;
+              P[j] = wxWrap(P[j], px, W); P[j + 2] = wxWrap(P[j + 2], pz, W);
+              if (P[j + 1] < 0) P[j + 1] += H;
+              dm.position.set(P[j], P[j + 1], P[j + 2]); dm.updateMatrix();
+              im.setMatrixAt(i, dm.matrix);
+            }
+            im.instanceMatrix.needsUpdate = true;
+            acc += dt * 28;
+            while (acc >= 1) {
+              acc -= 1;
+              const s = spl.find((q) => !q.on);
+              if (!s) break;
+              s.on = true; s.t = 0; s.ms.visible = true;
+              s.ms.position.set(px + (Math.random() - 0.5) * 34, 0.1, pz + (Math.random() - 0.5) * 34);
+            }
+            spl.forEach((s) => {
+              if (!s.on) return;
+              s.t += dt;
+              const u = s.t / 0.5;
+              if (u >= 1) { s.on = false; s.ms.visible = false; return; }
+              s.ms.scale.setScalar(0.5 + u * 3.2); s.mt.opacity = 0.7 * (1 - u);
+            });
+          }
+        };
+      }
+
+      // Laut: pita ombak yang lewat + percikan air
+      function makeSea() {
+        const g = new THREE.Group();
+        const n = 240;
+        const pos = new Float32Array(n * 3), vel = new Float32Array(n * 3), life = new Float32Array(n);
+        for (let i = 0; i < n; i++) pos[i * 3 + 1] = -50;
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const pts = new THREE.Points(geo, new THREE.PointsMaterial({ size: 0.9, map: dotTex, color: 0xf2fbff, transparent: true, opacity: 0.9, depthWrite: false }));
+        pts.frustumCulled = false;
+        g.add(pts);
+        const bandMat = new THREE.MeshBasicMaterial({ color: 0xeaf9ff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+        const band1 = new THREE.Mesh(new THREE.PlaneGeometry(140, 4.5).rotateX(-Math.PI / 2), bandMat);
+        const band2 = new THREE.Mesh(new THREE.PlaneGeometry(140, 1.6).rotateX(-Math.PI / 2), bandMat);
+        band1.frustumCulled = band2.frustumCulled = false;
+        g.add(band1, band2);
+        let cur = 0, acc = 0, bAcc = 0;
+        function emit(cx, cz, count, spread) {
+          for (let k = 0; k < count; k++) {
+            const i = cur; cur = (cur + 1) % n;
+            const j = i * 3;
+            pos[j] = cx + (Math.random() - 0.5) * spread; pos[j + 1] = 0.2; pos[j + 2] = cz + (Math.random() - 0.5) * spread;
+            vel[j] = (Math.random() - 0.5) * 3; vel[j + 1] = 5 + Math.random() * 5; vel[j + 2] = (Math.random() - 0.5) * 3;
+            life[i] = 0.8 + Math.random() * 0.7;
+          }
+        }
+        return {
+          obj: g,
+          update(dt, now, px, pz) {
+            const cyc = (now * 0.001) % 10, u = cyc / 8;
+            if (u <= 1) {
+              const rel = -50 + 100 * u, a = Math.sin(Math.PI * u);
+              band1.position.set(px, 0.09, pz + rel); band2.position.set(px, 0.1, pz + rel - 5.5);
+              bandMat.opacity = 0.4 * a;
+              if (Math.abs(rel) < 22) {
+                bAcc += dt;
+                if (bAcc > 0.04) { bAcc = 0; emit(px + (Math.random() - 0.5) * 44, pz + rel, 5, 1.8); }
+              }
+              if (Math.abs(rel) < 8) wxState.kick = a;
+            } else bandMat.opacity = 0;
+            acc += dt;
+            if (acc > 0.12) {
+              acc = 0;
+              const ang = Math.random() * 6.283, d = 8 + Math.random() * 16;
+              emit(px + Math.sin(ang) * d, pz + Math.cos(ang) * d, 6, 1.2);
+            }
+            for (let i = 0; i < n; i++) {
+              const j = i * 3;
+              if (life[i] <= 0) continue;
+              life[i] -= dt;
+              vel[j + 1] -= 16 * dt;
+              pos[j] += vel[j] * dt; pos[j + 1] += vel[j + 1] * dt; pos[j + 2] += vel[j + 2] * dt;
+              if (pos[j + 1] < 0.05 || life[i] <= 0) { life[i] = 0; pos[j + 1] = -50; }
+            }
+            geo.attributes.position.needsUpdate = true;
+          }
+        };
+      }
+
+      const WX_DEF = {
+        alun: () => makePts({ n: 90, colors: [0xa8d070, 0xf4f5f0, 0xe8d070], size: 0.42, op: 0.8, v: [1.8, -0.9, 0.8], sway: 1.2 }),
+        konoho: () => makePts({ n: 150, colors: [0x6aa84f, 0xd9a040, 0xc8602a], size: 0.5, op: 0.9, v: [2.2, -1.5, 1.0], sway: 1.8 }),
+        namik: () => makePts({ n: 420, colors: [0xf4ecb0, 0xe8d898, 0xf8f4d0], size: 0.85, op: 0.75, v: [7, -0.15, 2.6], sway: 1.0, h: 10 }),
+        laut: makeSea,
+        karakuro: () => makePts({ n: 130, colors: [0xffb060, 0xff7a40, 0xffd090], size: 0.4, op: 0.95, v: [0.7, 1.5, 0.5], sway: 1.1, add: true }),
+        shibuyu: makeRain,
+        saitomo_city: () => makePts({ n: 190, colors: [0x9a9fa8, 0x6a707a, 0xc8ccd4], size: 0.46, op: 0.8, v: [1.5, -1.8, 0.8], sway: 1.0 })
+      };
+      function applyWeather(id) {
+        Object.keys(WXC).forEach((k) => { WXC[k].obj.visible = false; });
+        if (!WXC[id] && WX_DEF[id]) { WXC[id] = WX_DEF[id](); scene.add(WXC[id].obj); }
+        wxCur = WXC[id] || null;
+        if (wxCur) wxCur.obj.visible = true;
+        wxState.gust = 0; wxState.kick = 0;
+      }
+      function updateWeather(dt, now) {
+        const playing = state.mode === 'playing';
+        const t = playing ? state.elapsed : now * 0.001;
+        wxState.gust = place.id === 'namik' ? Math.pow(Math.max(0, Math.sin(t * 0.22)), 2) : 0;
+        wxState.kick = 0;
+        if (wxCur) wxCur.update(dt, now, state.playerX, state.playerZ, 1 + wxState.gust * 1.8, playing);
+        if (!playing) return;
+        if (place.id === 'namik') scene.fog.far = 98 - 34 * wxState.gust;
+        if (place.id === 'shibuyu') {
+          wxState.bolt -= dt;
+          if (wxState.bolt <= 0) {
+            wxState.bolt = 9 + Math.random() * 9;
+            flashScreen(0xc8d8ff, 0.32);
+            setTimeout(() => flashScreen(0xc8d8ff, 0.18), 160);
+            setTimeout(() => sfx.tone(95, 35, 0.9, 'sawtooth', 0.06), 500);
+          }
+        }
+      }
+
       applyPlace(sel.p);
       applyHero(sel.c);
       renderMenu();
@@ -2609,6 +3181,22 @@
       // 13. MAIN SIMULATION & RENDER LOOP (60 FPS Delta-Time Driven)
       // =========================================================================
       let lastTime = performance.now();
+
+      // Tanah, dekor, skyline, dan cahaya mengikuti posisi pemain.
+      // Dipanggil juga di menu/preview supaya latar selalu pas di belakang karakter.
+      function syncBackdrop() {
+        const snapX = Math.round(state.playerX / CONFIG.worldTileSize) * CONFIG.worldTileSize;
+        const snapZ = Math.round(state.playerZ / CONFIG.worldTileSize) * CONFIG.worldTileSize;
+        groundMesh.position.set(snapX, 0, snapZ);
+        updateWorldDecor(snapX, snapZ);
+        if (skyline) skyline.position.set(state.playerX, 0, state.playerZ);
+
+        // Snap directional light to texel-friendly step to eliminate shadow shimmer
+        const lightSnapX = Math.round(state.playerX / 2) * 2;
+        const lightSnapZ = Math.round(state.playerZ / 2) * 2;
+        sunLight.position.set(lightSnapX + 22, 34, lightSnapZ + 18);
+        sunLight.target.position.set(lightSnapX, 0, lightSnapZ);
+      }
 
       function animate(now) {
         requestAnimationFrame(animate);
@@ -2655,6 +3243,7 @@
         }
 
         updateFx(dt, now);
+        updateWeather(dt, now);
 
         if (state.mode === 'start') {
           // Orbit camera gently around the thief in the plaza on start screen
@@ -2663,6 +3252,7 @@
           camera.position.set(Math.sin(orbitAng) * R, H, Math.cos(orbitAng) * R);
           camera.lookAt(0, 1.1, 0);
           previewAnim(now);
+          syncBackdrop();
           renderer.render(scene, camera);
           return;
         }
@@ -2811,7 +3401,15 @@
           }
 
           updateCoins(dt, now);
-          if (place.fog) scene.fog.far = 64 + 34 * Math.sin(state.elapsed * 0.4);
+          if (place.fog) {
+            // Kabut hanya muncul sebentar (3.5 dtk tiap 16 dtk, mulai detik ke-6) dan tipis.
+            // Karakter (jarak kamera sekitar 30) tetap jelas, hanya pandangan jauh yang meredup.
+            const ft = state.elapsed - 6;
+            const fu = ft > 0 ? (ft % 16) / 3.5 : 1;
+            const fp = fu < 1 ? Math.sin(Math.PI * fu) : 0;
+            scene.fog.near = 48 - 6 * fp;
+            scene.fog.far = 98 - 26 * fp;
+          }
 
           // Difficulty Escalation & Police Spawning
           const escalation = Math.min(1, state.elapsed / 75);
@@ -2954,6 +3552,7 @@
             }
           }
 
+          updateBoss(dt, now);
           updatePowerHUD();
         }
 
@@ -2961,17 +3560,7 @@
         // CAMERA, GROUND SNAP & SHADOW TRACKING
         // =====================================================================
         // Snap ground plane to tile world size so texture stays pinned without swimming
-        const snapX = Math.round(state.playerX / CONFIG.worldTileSize) * CONFIG.worldTileSize;
-        const snapZ = Math.round(state.playerZ / CONFIG.worldTileSize) * CONFIG.worldTileSize;
-        groundMesh.position.set(snapX, 0, snapZ);
-        updateWorldDecor(snapX, snapZ);
-        if (skyline) skyline.position.set(state.playerX, 0, state.playerZ);
-
-        // Snap directional light to texel-friendly step to eliminate shadow shimmer
-        const lightSnapX = Math.round(state.playerX / 2) * 2;
-        const lightSnapZ = Math.round(state.playerZ / 2) * 2;
-        sunLight.position.set(lightSnapX + 22, 34, lightSnapZ + 18);
-        sunLight.target.position.set(lightSnapX, 0, lightSnapZ);
+        syncBackdrop();
 
         // Smooth Isometric Camera with subtle forward look-ahead
         const fx = Math.sin(state.heading);
@@ -2998,6 +3587,11 @@
           state.camTargetZ + 16.5 * camDistScale
         );
         camera.lookAt(state.camTargetX, 0.8, state.camTargetZ);
+        if (place.id === 'laut') {
+          // dek kapal bergoyang mengikuti ombak
+          camera.position.y += Math.sin(now * 0.0011) * 0.45;
+          camera.rotateZ(Math.sin(now * 0.0009) * 0.016 + wxState.kick * 0.03 * Math.sin(now * 0.006));
+        }
 
         renderer.render(scene, camera);
       }
