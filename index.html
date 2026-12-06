@@ -279,8 +279,9 @@
     </div>
   </div>
 
-  <!-- Top-right controls: Full-screen / Exit + Sound (above overlays) -->
+  <!-- Top-right controls: Jeda + Full-screen / Exit (above overlays) -->
   <div id="top-controls">
+    <button id="btn-pause" class="icon-btn" type="button" hidden>Jeda</button>
     <button id="btn-fullscreen" class="icon-btn" type="button" aria-label="Layar penuh" title="Layar penuh">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
@@ -291,8 +292,6 @@
         <path d="M5 12h14" />
       </svg>
     </button>
-    <button id="btn-pause" class="icon-btn" type="button" hidden>Jeda</button>
-    <button id="btn-sound" class="icon-btn" type="button" aria-label="Suara">Suara</button>
   </div>
 
   <!-- Brief in-game hint -->
@@ -479,7 +478,8 @@
         constructor() {
           this.ctx = null;
           this.vol = 1;
-          this.muted = localStorage.getItem(STORAGE_KEY_MUTE) === '1';
+          this.muted = false; // volume diatur lewat menu Jeda
+          try { localStorage.removeItem(STORAGE_KEY_MUTE); } catch (e) { /* ignore */ }
         }
 
         unlock() {
@@ -572,7 +572,6 @@
 
       const btnStart = document.getElementById('btn-start');
       const btnRestart = document.getElementById('btn-restart');
-      const btnSound = document.getElementById('btn-sound');
       const btnFullscreen = document.getElementById('btn-fullscreen');
       const btnExitFullscreen = document.getElementById('btn-exit-fullscreen');
 
@@ -593,7 +592,6 @@
         bestText.textContent = bestScore.toFixed(1) + 's';
       }
       bestText.textContent = '0.0s';
-      btnSound.textContent = sfx.muted ? 'Senyap' : 'Suara';
 
       let toastTimer = 0;
       function showToast(text, duration = 1.35) {
@@ -1943,10 +1941,6 @@
       }
       bindButton(btnStart, startGame);
       bindButton(btnRestart, startGame);
-      bindButton(btnSound, () => {
-        const muted = sfx.toggleMute();
-        btnSound.textContent = muted ? 'Senyap' : 'Suara';
-      });
 
       // =========================================================================
       // FULL-SCREEN MODE (Fullscreen API + CSS fallback for iPhone Safari)
