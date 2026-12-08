@@ -164,7 +164,7 @@
     .menu-head h1 { font-size: clamp(30px, 8.5vw, 44px); margin: 0; }
     .coin-chip { font-family: var(--font-display); font-weight: 400; font-size: 20px; gap: 6px; padding: 3px 10px; flex: none; }
     .coin-ico { width: 18px; height: 18px; border-radius: 50%; background: var(--marka); border: 2.5px solid var(--ink); display: inline-block; box-shadow: inset -3px -3px 0 rgba(0,0,0,.18); }
-    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) 44px; gap: 6px; }
     .tab { font-size: 13px !important; }
     .bar { height: 9px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; overflow: hidden; margin-top: 5px; }
     .bar i { display: block; height: 100%; background: var(--biru); }
@@ -241,9 +241,98 @@
     @keyframes dotL { 0% { left: 50%; bottom: 10px; } 100% { left: 18%; bottom: 84px; } }
     @keyframes dotR { 0% { left: 50%; bottom: 10px; } 100% { left: 82%; bottom: 84px; } }
     @keyframes dotB { 0% { bottom: 10px; box-shadow: 0 0 0 0 rgba(224, 52, 74, 0.7); } 100% { bottom: 96px; box-shadow: 0 0 0 14px rgba(224, 52, 74, 0); } }
+    /* Peragaan tutorial mode joystick: joystick di kiri, tombol AKSI di kanan (sama seperti di game) */
+    .tut-demo { --u: 20px; }
+    .tj { display: none; position: absolute; top: 50%; border-radius: 50%; border: 3px solid var(--ink); align-items: center; justify-content: center; pointer-events: none; transition: opacity 0.15s ease; }
+    .tut-demo[data-m="jk"] .tj, .tut-demo[data-m="ja"] .tj { display: flex; }
+    .tut-demo[data-m="jk"] .tut-dot, .tut-demo[data-m="ja"] .tut-dot { display: none; }
+    .tut-demo[data-m="jk"] .tut-half + .tut-half, .tut-demo[data-m="ja"] .tut-half + .tut-half { border-left: 0; }
+    .tj-base { left: 25%; width: 82px; height: 82px; margin: -41px 0 0 -41px; border-style: dashed; background: rgba(16, 26, 58, 0.12); }
+    .tj-knob { position: absolute; left: 50%; top: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: var(--marka); border: 3px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+    .tj-act { left: 75%; width: 70px; height: 70px; margin: -35px 0 0 -35px; background: var(--marka); color: var(--ink); font-family: var(--font-display); font-size: 17px; box-shadow: 3px 3px 0 var(--ink); }
+    .tut-demo[data-m="jk"] .tj-act, .tut-demo[data-m="ja"] .tj-base { opacity: 0.3; }
+    .tut-demo[data-m="jk"] .tj-knob { animation: tjKnob 2.6s ease-in-out infinite; }
+    .tut-demo[data-m="ja"] .tj-act { animation: tjAct 1s ease-in-out infinite; }
+    @keyframes tjKnob {
+      0%, 10% { transform: translate(0, 0); }
+      30%, 48% { transform: translate(var(--u), calc(var(--u) * -0.9)); }
+      62%, 78% { transform: translate(calc(var(--u) * -1), calc(var(--u) * -0.3)); }
+      100% { transform: translate(0, 0); }
+    }
+    @keyframes tjAct {
+      0%, 100% { transform: translate(0, 0); box-shadow: 3px 3px 0 var(--ink); background: var(--marka); }
+      50% { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); background: var(--sirine); }
+    }
+    @media (max-height: 560px) {
+      .tut-demo { --u: 12px; }
+      .tj-base { width: 52px; height: 52px; margin: -26px 0 0 -26px; }
+      .tj-knob { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+      .tj-act { width: 46px; height: 46px; margin: -23px 0 0 -23px; font-size: 13px; }
+    }
     .tut-dots { display: flex; justify-content: center; gap: 8px; margin: 0 0 12px; }
     .tut-dots i { width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--ink); background: var(--kapur); opacity: 0.6; }
     .tut-dots i.on { background: var(--marka); opacity: 1; }
+
+    /* ===== Setting, joystick, menu jeda ===== */
+    .menu-right { display: flex; align-items: center; gap: 6px; flex: none; }
+    .gear-btn { appearance: none; width: 100%; height: 40px; padding: 0; border: 3px solid var(--ink); border-radius: 10px; background: var(--kapur); color: var(--ink); box-shadow: 2px 2px 0 var(--ink); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; flex: none; }
+    .gear-btn svg { width: 22px; height: 22px; pointer-events: none; }
+    .gear-btn.on { background: var(--marka); }
+    .gear-btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+    .tabs .tab { padding: 0 2px; font-size: 12.5px !important; }
+
+    .set-label { font-family: var(--font-display); font-weight: 400; font-size: 18px; margin: 0 0 6px; text-shadow: 2px 2px 0 var(--ink); }
+    .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .seg-btn { appearance: none; font: inherit; font-weight: 900; font-size: 15px; min-height: 48px; border: 3px solid var(--ink); border-radius: 10px; background: var(--kapur); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); cursor: pointer; padding: 0 6px; }
+    .seg-btn.on { background: var(--marka); }
+    .seg-btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); }
+    .set-note { margin: 8px 0 14px; font-size: 13px; font-weight: 700; line-height: 1.4; background: rgba(16, 26, 58, 0.35); border-radius: 8px; padding: 6px 10px; }
+    .pause-card { max-height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+    .pause-card, .pause-card * { touch-action: pan-y; }
+    .pause-card .vol input { touch-action: pan-x; }
+    #set-slot-menu { padding-bottom: 4px; }
+
+    /* Joystick: melayang di sisi kiri layar, tombol AKSI di kanan bawah */
+    #joy-layer { position: fixed; inset: 0; z-index: 6; pointer-events: none; }
+    #joy-idle {
+      position: absolute; left: calc(var(--safe-left) + 20px); bottom: calc(var(--safe-bottom) + 70px);
+      width: 112px; height: 112px; border-radius: 50%; border: 3px dashed rgba(244, 245, 240, 0.7);
+      background: rgba(16, 26, 58, 0.18); display: flex; align-items: center; justify-content: center;
+      font-family: var(--font-display); font-size: 14px; color: var(--kapur); text-shadow: 1px 1px 0 var(--ink);
+      opacity: 0.75; transition: opacity 0.12s ease;
+    }
+    #joy-layer.touching #joy-idle { opacity: 0; }
+    #joy-base {
+      position: absolute; left: 0; top: 0; width: 116px; height: 116px; margin: -58px 0 0 -58px; border-radius: 50%;
+      border: 4px solid var(--ink); background: rgba(244, 245, 240, 0.3); box-shadow: 3px 3px 0 rgba(16, 26, 58, 0.4);
+      opacity: 0; transition: opacity 0.1s ease; will-change: transform;
+    }
+    #joy-base.on { opacity: 1; }
+    #joy-knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: var(--marka); border: 4px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); will-change: transform; }
+    #joy-action {
+      pointer-events: auto; appearance: none; padding: 0; position: absolute; right: calc(var(--safe-right) + 18px); bottom: calc(var(--safe-bottom) + 70px);
+      width: 98px; height: 98px; border-radius: 50%; border: 4px solid var(--ink); background: var(--marka); color: var(--ink);
+      font-family: var(--font-display); font-weight: 400; font-size: 20px; line-height: 1; cursor: pointer; box-shadow: 4px 4px 0 var(--ink);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+    #joy-action::before { content: ""; position: absolute; inset: -18px; border-radius: 50%; }
+    #joy-action.down { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--ink); }
+    #joy-action.cool { background: #d9dad2; }
+    #joy-action.power { background: var(--sirine); color: var(--kapur); animation: joyPulse 0.7s ease-in-out infinite alternate; }
+    #joy-action.power .joy-bar { display: none; }
+    @keyframes joyPulse { from { filter: brightness(1); } to { filter: brightness(1.2); } }
+    .joy-bar { width: 56px; height: 9px; border: 2px solid var(--ink); border-radius: 5px; background: var(--kapur); overflow: hidden; }
+    .joy-bar i { display: block; width: 100%; height: 100%; background: var(--biru); transform-origin: left center; }
+    body.joy-mode #boss-bar { width: min(44vw, 300px); }
+    body.joy-mode #live-hint { bottom: calc(var(--safe-bottom) + 190px); }
+    @media (max-height: 460px) and (orientation: landscape) {
+      .set-note { display: none; }
+      .seg-btn { min-height: 40px; font-size: 14px; }
+      .pause-card .primary-btn.alt { margin-top: 8px; }
+      #joy-idle { width: 96px; height: 96px; bottom: calc(var(--safe-bottom) + 66px); }
+      #joy-action { width: 86px; height: 86px; bottom: calc(var(--safe-bottom) + 66px); font-size: 18px; }
+      body.joy-mode #live-hint { bottom: calc(var(--safe-bottom) + 160px); }
+    }
   </style>
 </head>
 <body>
@@ -296,12 +385,19 @@
 
   <!-- Brief in-game hint -->
   <div id="live-hint">
-    <span class="hint-key">Tahan kiri</span>
-    <span class="hint-key">Tahan kanan</span>
+    <span class="hint-key" id="hint-a">Tahan kiri</span>
+    <span class="hint-key" id="hint-b">Tahan kanan</span>
   </div>
 
   <!-- Dynamic event toast -->
   <div id="toast-banner"></div>
+
+  <!-- Joystick (mode kontrol joystick) -->
+  <div id="joy-layer" hidden>
+    <div id="joy-idle">Geser</div>
+    <div id="joy-base"><div id="joy-knob"></div></div>
+    <button id="joy-action" type="button" aria-label="Aksi: dash atau power-up"><span id="joy-action-label">DASH</span><span class="joy-bar"><i id="joy-action-bar"></i></span></button>
+  </div>
 
   <!-- Bar nyawa bos -->
   <div id="boss-bar" hidden>
@@ -317,13 +413,21 @@
           <div class="badge-title">Kejar-kejaran tanpa ujung</div>
           <h1>Maling Gabut</h1>
         </div>
-        <div class="hud-pill coin-chip"><i class="coin-ico"></i><strong id="menu-coins">0</strong></div>
+        <div class="menu-right">
+          <div class="hud-pill coin-chip"><i class="coin-ico"></i><strong id="menu-coins">0</strong></div>
+        </div>
       </div>
       <div class="tabs">
         <button class="tab on" type="button" data-tab="main">Main</button>
         <button class="tab" type="button" data-tab="chars">Karakter</button>
         <button class="tab" type="button" data-tab="places">Tempat</button>
         <button class="tab" type="button" data-tab="quest">Misi</button>
+        <button id="btn-gear" class="gear-btn" type="button" aria-label="Setting" title="Setting">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.2" />
+              <path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1" />
+            </svg>
+          </button>
       </div>
       <div id="tab-main" class="tab-body">
         <p class="subtitle">Kabur dari kejaran. Pancing musuh menabrak rintangan atau sesama mereka. Kumpulkan koin buat beli karakter dan tempat baru.</p>
@@ -332,17 +436,18 @@
           <div class="guide-box"><div class="guide-desc" id="sum-m">Tempat</div><div class="guide-label" id="sum-p">-</div></div>
         </div>
         <div class="controls-guide">
-          <div class="guide-box"><div class="guide-label">Tahan kiri</div><div class="guide-desc">Belok kiri tajam</div></div>
-          <div class="guide-box"><div class="guide-label">Tahan kanan</div><div class="guide-desc">Belok kanan tajam</div></div>
+          <div class="guide-box"><div class="guide-label" id="ctl-a-label">Tahan kiri</div><div class="guide-desc" id="ctl-a-desc">Belok kiri tajam</div></div>
+          <div class="guide-box"><div class="guide-label" id="ctl-b-label">Tahan kanan</div><div class="guide-desc" id="ctl-b-desc">Belok kanan tajam</div></div>
         </div>
         <div class="best-strip" id="best-strip"></div>
-        <div class="guide-dual"><strong>Tahan keduanya</strong> untuk power-up yang tersimpan, atau sprint dash kalau belum ada.</div>
-        <div class="pc-note">Di komputer: klik kiri/kanan mouse, atau tombol A, D, panah, dan spasi.</div>
+        <div class="guide-dual" id="ctl-dual"><strong>Tahan keduanya</strong> untuk power-up yang tersimpan, atau sprint dash kalau belum ada.</div>
+        <div class="pc-note" id="ctl-pc">Di komputer: klik kiri/kanan mouse, atau tombol A, D, panah, dan spasi.</div>
         <button id="btn-tut" class="primary-btn alt" type="button">Lihat tutorial</button>
       </div>
       <div id="tab-chars" class="tab-body" hidden></div>
       <div id="tab-places" class="tab-body" hidden></div>
       <div id="tab-quest" class="tab-body" hidden></div>
+      <div id="tab-settings" class="tab-body" hidden><div id="set-slot-menu"></div></div>
       <button id="btn-start" class="primary-btn" type="button">Mulai kabur</button>
     </div>
     <div id="prev-bar" class="card prev-bar" hidden>
@@ -384,13 +489,19 @@
 
   <!-- Pause -->
   <div id="pause-overlay" class="overlay hidden">
-    <div class="card">
-      <div class="badge-title">Jeda</div>
-      <h2 style="font-size:clamp(30px,8vw,40px)">Permainan dijeda</h2>
-      <label class="vol"><span>Musik <b id="mv-val">80%</b></span><input id="mv" type="range" min="0" max="100" step="5" value="80"></label>
-      <label class="vol"><span>Suara efek <b id="sv-val">100%</b></span><input id="sv" type="range" min="0" max="100" step="5" value="100"></label>
-      <button id="btn-resume" class="primary-btn" type="button">Lanjut main</button>
-      <button id="btn-pause-menu" class="primary-btn alt" type="button">Main Menu</button>
+    <div class="card pause-card">
+      <div id="pause-main">
+        <div class="badge-title">Jeda</div>
+        <h2 style="font-size:clamp(30px,8vw,40px)">Permainan dijeda</h2>
+        <button id="btn-resume" class="primary-btn" type="button">Lanjut main</button>
+        <button id="btn-pause-set" class="primary-btn alt" type="button">Setting</button>
+        <button id="btn-pause-menu" class="primary-btn alt" type="button">Main Menu</button>
+      </div>
+      <div id="pause-set" hidden>
+        <div class="badge-title">Setting</div>
+        <div id="set-slot-pause"></div>
+        <button id="btn-pause-back" class="primary-btn" type="button">Kembali</button>
+      </div>
     </div>
   </div>
 
@@ -403,6 +514,8 @@
         <div class="tut-half" id="tut-l"></div>
         <div class="tut-half" id="tut-r"></div>
         <i class="tut-dot"></i>
+        <div class="tj tj-base"><div class="tj-knob"></div></div>
+        <div class="tj tj-act">AKSI</div>
       </div>
       <p class="subtitle" id="tut-desc"></p>
       <div class="tut-dots" id="tut-dots"></div>
@@ -1643,10 +1756,97 @@
         wasDual: false
       };
 
+      // ---- Joystick melayang (mode kontrol "joy") ----
+      // Kamera game tetap (isometrik), jadi arah joystick dipetakan ke arah layar:
+      // dorong ke atas = lari ke atas layar. Karakter menoleh ke arah itu dengan
+      // kecepatan belok yang sama seperti kontrol tap, jadi keseimbangan game tidak berubah.
+      let ctrlMode = 'tap';
+      const JOY_R = 52;          // jarak geser (px) sampai joystick "penuh"
+      const JOY_DEAD = 0.3;      // zona mati: geser kecil = tetap lurus
+      const joy = { active: false, id: null, mouse: false, bx: 0, by: 0, aimX: 0, aimY: 0, hasAim: false, actionHeld: false, actionPulse: false };
+      const joyLayer = document.getElementById('joy-layer');
+      const joyBase = document.getElementById('joy-base');
+      const joyKnob = document.getElementById('joy-knob');
+      const joyAction = document.getElementById('joy-action');
+      const joyIdle = document.getElementById('joy-idle');
+      const joyActionLabel = document.getElementById('joy-action-label');
+      const joyActionBar = document.getElementById('joy-action-bar');
+      const JOY_FWD = (() => { const x = -8.5, z = -16.5, l = Math.hypot(x, z); return { x: x / l, z: z / l }; })();
+      const JOY_RGT = { x: -JOY_FWD.z, z: JOY_FWD.x };
+      const ACT_LABEL = { SHOCKWAVE: 'KEJUT', SMOKE: 'ASAP', TURBO: 'TURBO', VEHICLE: 'TEMPUR' };
+
+      function joyDraw(kx, ky) {
+        joyBase.style.transform = `translate(${joy.bx}px, ${joy.by}px)`;
+        joyKnob.style.transform = `translate(${kx}px, ${ky}px)`;
+      }
+      function joyMove(x, y) {
+        // joystick TETAP: pangkal tidak ikut bergeser, hanya bulatan yang mentok di tepi
+        let dx = x - joy.bx, dy = y - joy.by;
+        const d = Math.hypot(dx, dy);
+        if (d / JOY_R >= JOY_DEAD) { joy.aimX = dx; joy.aimY = dy; joy.hasAim = true; }
+        else joy.hasAim = false;
+        if (d > JOY_R) { dx = dx / d * JOY_R; dy = dy / d * JOY_R; }
+        joyDraw(dx, dy);
+      }
+      function joyStart(id, x, y, isMouse) {
+        const r = joyIdle.getBoundingClientRect();
+        joy.active = true; joy.id = id; joy.mouse = !!isMouse;
+        joy.bx = r.left + r.width / 2; joy.by = r.top + r.height / 2; joy.hasAim = false;
+        joyBase.classList.add('on'); joyLayer.classList.add('touching');
+        joyDraw(0, 0);
+        joyMove(x, y);
+      }
+      function joyEnd() {
+        joy.active = false; joy.id = null; joy.mouse = false; joy.hasAim = false;
+        joyBase.classList.remove('on'); joyLayer.classList.remove('touching');
+      }
+      function joyCanStart(target) {
+        return ctrlMode === 'joy' && state.mode === 'playing' && !paused &&
+          !(target && target.closest && target.closest('button, .card'));
+      }
+      function joyTouches(e) {
+        if (joy.active && !joy.mouse) {
+          let found = false;
+          for (let i = 0; i < e.touches.length; i++) {
+            const t = e.touches[i];
+            if (t.identifier === joy.id) { found = true; joyMove(t.clientX, t.clientY); break; }
+          }
+          if (!found) joyEnd();
+        }
+        if (e.type === 'touchstart' && !joy.active) {
+          for (let i = 0; i < e.changedTouches.length; i++) {
+            const t = e.changedTouches[i];
+            if (t.clientX < window.innerWidth * 0.62 && joyCanStart(t.target)) { joyStart(t.identifier, t.clientX, t.clientY, false); break; }
+          }
+        }
+      }
+      joyAction.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        joy.actionHeld = true; joy.actionPulse = true;
+        joyAction.classList.add('down');
+        try { joyAction.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      });
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => joyAction.addEventListener(ev, () => {
+        joy.actionHeld = false; joyAction.classList.remove('down');
+      }));
+      function syncActionBtn() {
+        if (ctrlMode !== 'joy') return;
+        const sp = state.storedPower;
+        let label = 'DASH', ratio = 1, cool = false;
+        if (sp) label = ACT_LABEL[sp.id] || 'POWER';
+        else if (state.dashTimer > 0) label = 'SPRINT';
+        else if (state.dashCooldown > 0) { ratio = 1 - state.dashCooldown / CONFIG.dashCooldown; cool = true; }
+        if (joyActionLabel.textContent !== label) joyActionLabel.textContent = label;
+        joyAction.classList.toggle('power', !!sp);
+        joyAction.classList.toggle('cool', cool && !sp);
+        joyActionBar.style.transform = `scaleX(${Math.max(0.03, ratio)})`;
+      }
+
       function updateTouches(e) {
         if (state.mode === 'playing' && !paused && (!e.target.closest || !e.target.closest('button'))) {
           e.preventDefault();
         }
+        if (ctrlMode === 'joy') { joyTouches(e); return; }
         const mid = window.innerWidth * 0.5;
         let left = false;
         let right = false;
@@ -1672,6 +1872,11 @@
       window.addEventListener('mousedown', (e) => {
         if (e.target.closest && e.target.closest('button, .card')) return;
         sfx.unlock();
+        if (ctrlMode === 'joy') {
+          if (e.button === 0 && !joy.active && joyCanStart(e.target)) joyStart(-1, e.clientX, e.clientY, true);
+          else if (e.button === 2 && state.mode === 'playing' && !paused) { joy.actionHeld = true; joy.actionPulse = true; }
+          return;
+        }
         if (e.button === 0) {
           if (e.clientX < window.innerWidth * 0.5) {
             input.mouseSideLeft = true;
@@ -1686,6 +1891,7 @@
       });
 
       window.addEventListener('mousemove', (e) => {
+        if (joy.active && joy.mouse) { joyMove(e.clientX, e.clientY); return; }
         if (input.mouseSideLeft || input.mouseSideRight) {
           if (e.clientX < window.innerWidth * 0.5) {
             input.mouseSideLeft = true;
@@ -1698,6 +1904,8 @@
       });
 
       window.addEventListener('mouseup', (e) => {
+        if (joy.active && joy.mouse && e.button === 0) joyEnd();
+        if (e.button === 2) joy.actionHeld = false;
         if (e.button === 0) {
           input.mouseSideLeft = false;
           input.mouseSideRight = false;
@@ -1711,6 +1919,7 @@
       });
 
       window.addEventListener('blur', () => {
+        joyEnd(); joy.actionHeld = false;
         input.touchLeft = false;
         input.touchRight = false;
         input.mouseSideLeft = false;
@@ -1815,7 +2024,7 @@
           dashBarWrap.style.display = 'none';
         } else if (state.storedPower) {
           powerIndicator.classList.add('ready-power');
-          powerLabel.textContent = `${state.storedPower.label} (TAHAN 2 SISI)`;
+          powerLabel.textContent = `${state.storedPower.label} ${ctrlMode === 'joy' ? '(TEKAN AKSI)' : '(TAHAN 2 SISI)'}`;
           dashBarWrap.style.display = 'none';
         } else {
           dashBarWrap.style.display = 'block';
@@ -1825,6 +2034,7 @@
             ? 'Sprint!'
             : (readyRatio >= 0.99 ? 'Dash siap' : 'Dash mengisi');
         }
+        syncActionBtn();
       }
 
       function resetWorld() {
@@ -1961,6 +2171,7 @@
         btnExitFullscreen.hidden = !on;
       }
       function releaseStuckInput() {
+        joyEnd(); joy.actionHeld = false; joy.actionPulse = false; joyAction.classList.remove('down');
         input.touchLeft = false;
         input.touchRight = false;
         input.mouseSideLeft = false;
@@ -2147,9 +2358,7 @@
       document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', (e) => {
         e.stopPropagation();
         sfx.unlock();
-        document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === t));
-        ['main', 'chars', 'places', 'quest'].forEach((n) => { $('tab-' + n).hidden = n !== t.dataset.tab; });
-        syncWm();
+        showMenuTab(t.dataset.tab);
       }));
       bindButton($('btn-menu'), () => {
         gameoverOverlay.classList.add('hidden');
@@ -2157,6 +2366,7 @@
         state.mode = 'start';
         resetWorld();
         renderMenu();
+        showMenuTab('main');
       });
 
       // ---- Koin di jalan (sedikit saja: maks 4 aktif sekaligus) ----
@@ -2589,18 +2799,88 @@
       let mvol = LS.get('mg_mv', 0.8), svol = LS.get('mg_sv', 1), musId = '', paused = false, pv = null, lastPh = -1;
       sfx.vol = svol;
       const btnPause = $('btn-pause');
+      const SET_HTML = `
+        <div class="set-label">Kontrol</div>
+        <div class="seg" role="group" aria-label="Kontrol">
+          <button class="seg-btn" type="button" data-ctrl="tap">Tap kiri-kanan</button>
+          <button class="seg-btn" type="button" data-ctrl="joy">Joystick</button>
+        </div>
+        <div class="set-note js-ctrl-note"></div>
+        <label class="vol"><span>Musik <b class="js-mv-val">80%</b></span><input class="js-mv" type="range" min="0" max="100" step="5" value="80"></label>
+        <label class="vol"><span>Sound <b class="js-sv-val">100%</b></span><input class="js-sv" type="range" min="0" max="100" step="5" value="100"></label>`;
+      $('set-slot-menu').innerHTML = SET_HTML;
+      $('set-slot-pause').innerHTML = SET_HTML;
       function syncVol() {
-        $('mv').value = Math.round(mvol * 100); $('sv').value = Math.round(svol * 100);
-        $('mv-val').textContent = Math.round(mvol * 100) + '%'; $('sv-val').textContent = Math.round(svol * 100) + '%';
+        document.querySelectorAll('.js-mv').forEach((el) => { el.value = Math.round(mvol * 100); });
+        document.querySelectorAll('.js-sv').forEach((el) => { el.value = Math.round(svol * 100); });
+        document.querySelectorAll('.js-mv-val').forEach((el) => { el.textContent = Math.round(mvol * 100) + '%'; });
+        document.querySelectorAll('.js-sv-val').forEach((el) => { el.textContent = Math.round(svol * 100) + '%'; });
       }
-      $('mv').addEventListener('input', (e) => { mvol = e.target.value / 100; LS.set('mg_mv', mvol); syncVol(); });
-      $('sv').addEventListener('input', (e) => { svol = e.target.value / 100; sfx.vol = svol; LS.set('mg_sv', svol); syncVol(); });
-      $('sv').addEventListener('change', () => sfx.playCoin());
+      document.querySelectorAll('.js-mv').forEach((el) => el.addEventListener('input', (e) => { mvol = e.target.value / 100; LS.set('mg_mv', mvol); syncVol(); }));
+      document.querySelectorAll('.js-sv').forEach((el) => {
+        el.addEventListener('input', (e) => { svol = e.target.value / 100; sfx.vol = svol; LS.set('mg_sv', svol); syncVol(); });
+        el.addEventListener('change', () => sfx.playCoin());
+      });
       syncVol();
+
+      // ---- Mode kontrol: tap kiri-kanan / joystick ----
+      const CTRL_TXT = {
+        tap: { a: ['Tahan kiri', 'Belok kiri tajam'], b: ['Tahan kanan', 'Belok kanan tajam'],
+          dual: '<strong>Tahan keduanya</strong> untuk power-up yang tersimpan, atau sprint dash kalau belum ada.',
+          pc: 'Di komputer: klik kiri/kanan mouse, atau tombol A, D, panah, dan spasi.',
+          note: 'Tahan sisi kiri atau kanan layar untuk belok. Tahan keduanya untuk power-up / dash.',
+          hint: ['Tahan kiri', 'Tahan kanan'] },
+        joy: { a: ['Joystick', 'Geser jempol ke arah tujuan'], b: ['Tombol AKSI', 'Power-up atau dash'],
+          dual: '<strong>Tombol AKSI</strong> untuk power-up yang tersimpan, atau sprint dash kalau belum ada.',
+          pc: 'Di komputer: tahan klik kiri lalu geser mouse sebagai joystick, klik kanan atau spasi untuk aksi. A, D, panah juga bisa.',
+          note: 'Geser jempol di sisi kiri layar ke arah tujuan. Tombol AKSI di kanan bawah untuk power-up / dash.',
+          hint: ['Geser = arah', 'AKSI = dash'] }
+      };
+      function applyControlUI() {
+        const T = CTRL_TXT[ctrlMode];
+        document.body.classList.toggle('joy-mode', ctrlMode === 'joy');
+        document.querySelectorAll('[data-ctrl]').forEach((b) => {
+          const on = b.dataset.ctrl === ctrlMode;
+          b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+        document.querySelectorAll('.js-ctrl-note').forEach((n) => { n.textContent = T.note; });
+        $('ctl-a-label').textContent = T.a[0]; $('ctl-a-desc').textContent = T.a[1];
+        $('ctl-b-label').textContent = T.b[0]; $('ctl-b-desc').textContent = T.b[1];
+        $('ctl-dual').innerHTML = T.dual; $('ctl-pc').textContent = T.pc;
+        $('hint-a').textContent = T.hint[0]; $('hint-b').textContent = T.hint[1];
+        $('tutorial-overlay').querySelector('.pc-note').textContent = T.pc;
+        releaseStuckInput();
+        updatePowerHUD();
+      }
+      function setCtrl(mode) {
+        if (mode !== 'tap' && mode !== 'joy') return;
+        ctrlMode = mode; LS.set('mg_ctrl', mode);
+        applyControlUI();
+        if (tutOpen) { tutStep = Math.min(tutStep, tutList().length - 1); renderTut(); }
+      }
+      ctrlMode = LS.get('mg_ctrl', 'tap') === 'joy' ? 'joy' : 'tap';
+      document.querySelectorAll('[data-ctrl]').forEach((b) => b.addEventListener('click', (e) => {
+        e.stopPropagation(); sfx.unlock(); setCtrl(b.dataset.ctrl); sfx.playCoin();
+      }));
+      applyControlUI();
+
+      // ---- Tombol gear (Setting) di main menu ----
+      const gearBtn = $('btn-gear');
+      function showMenuTab(n) {
+        document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x.dataset.tab === n));
+        gearBtn.classList.toggle('on', n === 'settings');
+        ['main', 'chars', 'places', 'quest', 'settings'].forEach((k) => { $('tab-' + k).hidden = k !== n; });
+        syncWm();
+      }
+      gearBtn.addEventListener('click', (e) => {
+        e.stopPropagation(); sfx.unlock();
+        showMenuTab($('tab-settings').hidden ? 'settings' : 'main');
+      });
       function setPaused(v) {
         if (tutOpen) return;
         if (v && state.mode !== 'playing') return;
         paused = v;
+        $('pause-main').hidden = false; $('pause-set').hidden = true;
         $('pause-overlay').classList.toggle('hidden', !v);
         if (v) { releaseStuckInput(); fxLeft.classList.remove('active', 'dual'); fxRight.classList.remove('active', 'dual'); }
       }
@@ -2612,10 +2892,13 @@
         state.mode = 'start';
         resetWorld();
         renderMenu();
+        showMenuTab('main');
       }
       bindButton(btnPause, () => setPaused(true));
       bindButton($('btn-resume'), () => setPaused(false));
       bindButton($('btn-pause-menu'), goMenu);
+      bindButton($('btn-pause-set'), () => { $('pause-main').hidden = true; $('pause-set').hidden = false; });
+      bindButton($('btn-pause-back'), () => { $('pause-set').hidden = true; $('pause-main').hidden = false; });
       window.addEventListener('keydown', (e) => { if ((e.code === 'KeyP' || e.code === 'Escape') && state.mode === 'playing') setPaused(!paused); });
       document.addEventListener('visibilitychange', () => { if (document.hidden && state.mode === 'playing') setPaused(true); });
 
@@ -2735,11 +3018,17 @@
         { t: 'Tahan KEDUANYA', d: 'Tahan kiri dan kanan bersamaan: pakai power-up yang tersimpan, atau dash kalau belum ada.', m: 'b', l: 'KIRI', r: 'KANAN', on: [1, 1] },
         { t: 'Pancing musuh', d: 'Belok tajam supaya musuh menabrak rintangan atau sesama mereka. Jangan sampai kamu yang menabrak!', m: 'x', l: 'MUSUH', r: 'RINTANGAN', on: [0, 0] }
       ];
+      const TUT_JOY = [
+        { t: 'Geser JOYSTICK', d: 'Tahan layar sisi kiri lalu geser jempol ke arah tujuan. Karakter menoleh ke arah itu. Lepas, dia lari lurus sendiri.', m: 'jk', l: '', r: '', on: [0, 0] },
+        { t: 'Tombol AKSI', d: 'Tekan tombol AKSI di kanan bawah: pakai power-up yang tersimpan, atau dash kalau belum ada.', m: 'ja', l: '', r: '', on: [0, 0] },
+        { t: 'Pancing musuh', d: 'Arahkan joystick supaya musuh menabrak rintangan atau sesama mereka. Jangan sampai kamu yang menabrak!', m: 'x', l: 'MUSUH', r: 'RINTANGAN', on: [0, 0] }
+      ];
+      const tutList = () => (ctrlMode === 'joy' ? TUT_JOY : TUT);
       const tutEl = $('tutorial-overlay');
       let tutOpen = false, tutStep = 0, tutResume = false;
       function renderTut() {
-        const T = TUT[tutStep];
-        $('tut-badge').textContent = 'Cara main ' + (tutStep + 1) + '/' + TUT.length;
+        const TUT_ = tutList(); const T = TUT_[tutStep];
+        $('tut-badge').textContent = 'Cara main ' + (tutStep + 1) + '/' + TUT_.length;
         $('tut-title').textContent = T.t;
         $('tut-desc').textContent = T.d;
         $('tut-demo').dataset.m = T.m;
@@ -2747,9 +3036,9 @@
         L.textContent = T.l; R.textContent = T.r;
         L.className = 'tut-half' + (T.on[0] ? ' on' : '') + (T.on[0] && T.on[1] ? ' both' : '');
         R.className = 'tut-half' + (T.on[1] ? ' on' : '') + (T.on[0] && T.on[1] ? ' both' : '');
-        $('tut-dots').innerHTML = TUT.map((x, i) => '<i' + (i === tutStep ? ' class="on"' : '') + '></i>').join('');
-        $('tut-next').textContent = tutStep === TUT.length - 1 ? (tutResume ? 'Mulai!' : 'Selesai') : 'Lanjut';
-        $('tut-skip').hidden = tutStep === TUT.length - 1;
+        $('tut-dots').innerHTML = TUT_.map((x, i) => '<i' + (i === tutStep ? ' class="on"' : '') + '></i>').join('');
+        $('tut-next').textContent = tutStep === TUT_.length - 1 ? (tutResume ? 'Mulai!' : 'Selesai') : 'Lanjut';
+        $('tut-skip').hidden = tutStep === TUT_.length - 1;
       }
       function openTutorial(resume) {
         tutOpen = true; tutStep = 0; tutResume = !!resume;
@@ -2771,7 +3060,7 @@
         tutResume = false;
       }
       function tutNext() {
-        if (tutStep >= TUT.length - 1) closeTutorial();
+        if (tutStep >= tutList().length - 1) closeTutorial();
         else { tutStep++; renderTut(); }
       }
       bindButton($('tut-next'), tutNext);
@@ -3198,6 +3487,8 @@
         lastTime = now;
         const showP = state.mode === 'playing' && !paused;
         if (btnPause.hidden === showP) btnPause.hidden = !showP;
+        const showJoy = ctrlMode === 'joy' && state.mode === 'playing';
+        if (joyLayer.hidden === showJoy) joyLayer.hidden = !showJoy;
         if (paused) { renderer.render(scene, camera); return; }
 
         // Toast fadeout
@@ -3273,13 +3564,17 @@
           // Evaluate combined inputs
           const holdLeft = input.touchLeft || input.mouseSideLeft || input.keyLeft;
           const holdRight = input.touchRight || input.mouseSideRight || input.mouseRightBtn || input.keyRight;
-          const holdDual = (holdLeft && holdRight) || input.keyDash;
+          const joyMode = ctrlMode === 'joy';
+          const holdDual = joyMode
+            ? (joy.actionHeld || joy.actionPulse || input.keyDash)
+            : ((holdLeft && holdRight) || input.keyDash);
+          joy.actionPulse = false;
 
-          // Edge feedback
-          fxLeft.classList.toggle('active', holdLeft && !holdDual);
-          fxRight.classList.toggle('active', holdRight && !holdDual);
-          fxLeft.classList.toggle('dual', holdDual);
-          fxRight.classList.toggle('dual', holdDual);
+          // Edge feedback (hanya untuk kontrol tap)
+          fxLeft.classList.toggle('active', !joyMode && holdLeft && !holdDual);
+          fxRight.classList.toggle('active', !joyMode && holdRight && !holdDual);
+          fxLeft.classList.toggle('dual', !joyMode && holdDual);
+          fxRight.classList.toggle('dual', !joyMode && holdDual);
 
           if (holdDual && !input.wasDual) {
             triggerDualAction();
@@ -3288,7 +3583,26 @@
 
           // Thief Turning
           let targetTilt = 0;
-          if (!holdDual) {
+          if (joyMode) {
+            if (joy.hasAim) {
+              const up = -joy.aimY, rt = joy.aimX;
+              const want = Math.atan2(JOY_FWD.x * up + JOY_RGT.x * rt, JOY_FWD.z * up + JOY_RGT.z * rt);
+              const diff = Math.atan2(Math.sin(want - state.heading), Math.cos(want - state.heading));
+              const ad = Math.abs(diff);
+              if (ad > 0.004) {
+                // belok cepat saat jauh, melambat lembut saat mendekati arah tujuan (tidak goyang)
+                const rate = CONFIG.thiefTurnRate * Math.min(1, ad / 0.3 + 0.12);
+                state.heading += Math.sign(diff) * Math.min(ad, rate * dt);
+                targetTilt = Math.sign(diff) * 0.28 * Math.min(1, ad / 0.5);
+              }
+            } else if (holdLeft && !holdRight) {
+              state.heading += CONFIG.thiefTurnRate * dt;
+              targetTilt = 0.28;
+            } else if (holdRight && !holdLeft) {
+              state.heading -= CONFIG.thiefTurnRate * dt;
+              targetTilt = -0.28;
+            }
+          } else if (!holdDual) {
             if (holdLeft) {
               state.heading += CONFIG.thiefTurnRate * dt;
               targetTilt = 0.28;
